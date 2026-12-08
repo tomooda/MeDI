@@ -2,13 +2,73 @@ Class {
 	#name : 'MediEvent',
 	#superclass : 'MediNode',
 	#instVars : [
-		'selector',
+		'channel',
 		'fields',
 		'communicationFields'
 	],
-	#category : 'MeDI-Core',
-	#package : 'MeDI-Core'
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
 }
+
+{ #category : 'instance creation' }
+MediEvent class >> channel: aSymbol [
+
+	^ self new
+		  channel: aSymbol asSymbol;
+		  yourself
+]
+
+{ #category : 'DSL' }
+MediEvent >> ! anObject [
+
+	^ self appendCommunicationField: anObject asMediExpression
+]
+
+{ #category : 'DSL' }
+MediEvent >> ? aSymbol [
+
+	^ self appendCommunicationField: aSymbol asMediPattern
+]
+
+{ #category : 'appending' }
+MediEvent >> appendCommunicationField: aMediField [
+
+	^ self copy
+		  communicationFields:
+			  (communicationFields ifNil: [ Array with: aMediField ] ifNotNil: [ communicationFields copyWith: aMediField ]);
+		  yourself
+]
+
+{ #category : 'appending' }
+MediEvent >> appendField: aMediField [
+
+	^ self copy
+		  fields: (fields ifNil: [ Array with: aMediField ] ifNotNil: [ fields copyWith: aMediField ]);
+		  yourself
+]
+
+{ #category : 'appending' }
+MediEvent >> appendFieldParameter: aSymbol [
+
+	| pattern |
+	pattern := MediIdentifierPattern identifier: aSymbol.
+	^ self copy
+		  fields: (fields ifNil: [ Array with: pattern ] ifNotNil: [ fields copyWith: pattern ]);
+		  yourself
+]
+
+{ #category : 'accessing' }
+MediEvent >> channel [
+
+	^ channel
+]
+
+{ #category : 'accessing' }
+MediEvent >> channel: aSymbol [
+
+	channel := aSymbol
+]
 
 { #category : 'accessing' }
 MediEvent >> communicationFields [
@@ -34,14 +94,36 @@ MediEvent >> fields: anArrayOfMediField [
 	fields := anArrayOfMediField
 ]
 
-{ #category : 'accessing' }
-MediEvent >> selector [
+{ #category : 'testing' }
+MediEvent >> hasFields [
 
-	^ selector
+	^ fields notNil or: [ communicationFields notNil ]
 ]
 
-{ #category : 'accessing' }
-MediEvent >> selector: anObject [
+{ #category : 'printing' }
+MediEvent >> printOn: aStream [
 
-	selector := anObject
+	channel storeOn: aStream.
+	fields ifNotNil: [
+			fields do: [ :field |
+					aStream nextPut: $~.
+					field printOn: aStream ] ].
+	communicationFields ifNotNil: [
+			communicationFields do: [ :field |
+					aStream nextPut: (field isMediPattern
+							 ifTrue: [ $? ]
+							 ifFalse: [ $! ]).
+					field printOn: aStream ] ]
+]
+
+{ #category : 'DSL' }
+MediEvent >> ~ anArray [
+
+	^ self copy fields: (anArray collect: #asMediExpression)
+]
+
+{ #category : 'DSL' }
+MediEvent >> ~> aMediProcess [
+
+	^ MediPrefix event: self process: aMediProcess asMediProcess
 ]

@@ -1,6 +1,22 @@
 Class {
 	#name : 'MediStop',
 	#superclass : 'MediProcess',
-	#category : 'MeDI-Core',
-	#package : 'MeDI-Core'
+	#classInstVars : [
+		'current'
+	],
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
 }
+
+{ #category : 'accessing' }
+MediStop class >> current [
+
+	^ current ifNil: [ self new ]
+]
+
+{ #category : 'testing' }
+MediStop >> needsParenthesis [
+
+	^ false
+]

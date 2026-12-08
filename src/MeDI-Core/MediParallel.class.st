@@ -5,8 +5,9 @@ Class {
 		'eventSet',
 		'processes'
 	],
-	#category : 'MeDI-Core',
-	#package : 'MeDI-Core'
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
 }
 
 { #category : 'accessing' }
@@ -19,6 +20,12 @@ MediParallel >> eventSet [
 MediParallel >> eventSet: aMediEventSet [
 
 	eventSet := aMediEventSet
+]
+
+{ #category : 'testing' }
+MediParallel >> needsParenthesis [
+
+	^ true
 ]
 
 { #category : 'accessing' }

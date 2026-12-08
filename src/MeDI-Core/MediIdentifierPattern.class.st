@@ -4,9 +4,16 @@ Class {
 	#instVars : [
 		'identifier'
 	],
-	#category : 'MeDI-Core',
-	#package : 'MeDI-Core'
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
 }
+
+{ #category : 'instance creation' }
+MediIdentifierPattern class >> identifier: aSymbol [
+
+	^ self new identifier: aSymbol asSymbol
+]
 
 { #category : 'accessing' }
 MediIdentifierPattern >> identifier [
@@ -18,4 +25,10 @@ MediIdentifierPattern >> identifier [
 MediIdentifierPattern >> identifier: aSymbol [
 
 	identifier := aSymbol
+]
+
+{ #category : 'printing' }
+MediIdentifierPattern >> printOn: aStream [
+
+	identifier storeOn: aStream
 ]
