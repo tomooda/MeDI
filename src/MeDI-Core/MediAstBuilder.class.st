@@ -3,11 +3,11 @@
 
 I accept the following expressions.
 ```
-m := MediAstBuilder new.
+MediAstBuilder buildWith: [:m |
 m
-	process: #P params: {#x} def: (m e: #eventA)~{#x}!4 -> ((m e: #eventB)?#y -> m stop);
+	process: #P def: [:e | (m e: #eventA)~{#x}!4 -> ((m e: #eventB)?#y -> m stop)];
 	process: #Q def: (m e: #eventB)!1 -> m stop | m stop;
-	process: #R def: (m p:#P)~{1} <{#eventB}> (m p: #Q)
+	process: #R def: (m p:#P)~{1} <{#eventB}> (m p: #Q)]
 ```
 "
 Class {
@@ -21,6 +21,12 @@ Class {
 	#package : 'MeDI-Core',
 	#tag : 'Builder'
 }
+
+{ #category : 'building' }
+MediAstBuilder class >> buildWith: aBlock [
+
+	^ aBlock value: self new
+]
 
 { #category : 'DSL' }
 MediAstBuilder >> channel: aSymbolOrArray [
@@ -89,36 +95,17 @@ MediAstBuilder >> p: aSymbol [
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> process: aSymbolOrBlock def: aMediProcess [
+MediAstBuilder >> process: aSymbol def: aMediProcessOrBlock [
 
-	| name params |
-	aSymbolOrBlock isBlock ifTrue: [
-			params := aSymbolOrBlock argumentNames collect: [ :parameter | MediParameter identifier: parameter ].
-			name := aSymbolOrBlock valueWithArguments: params ].
-	aSymbolOrBlock isSymbol ifTrue: [
-			params := nil.
-			name := aSymbolOrBlock ].
-	name ifNil: [ ^ self processDefinitionNameMissingError ].
-	(processes at: name ifAbsent: [ nil ]) ifNotNil: [ ^ self duplicatedProcessDefinitionError: name ].
-	processes at: name put: params -> aMediProcess
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> process: aSymbol params: anArrayOfSymbol def: aMediProcess [
-
-	| name params |
-	params := anArrayOfSymbol collect: [ :symbol | MediParameter identifier: symbol ].
+	| name |
 	name := aSymbol asSymbol.
-	(processes at: name ifAbsent: [ nil ]) ifNotNil: [ ^ self duplicatedProcessDefinitionError: name ].
-	processes at: name put: params -> aMediProcess
+	^ processes at: name ifPresent: [ self duplicatedProcessDefinitionError: name ] ifAbsentPut: [ aMediProcessOrBlock ]
 ]
 
 { #category : 'accessing' }
-MediAstBuilder >> processAt: aSymbol ifPresent: aBlock [
+MediAstBuilder >> processAt: aSymbol [
 
-	| assoc |
-	assoc := processes at: aSymbol ifAbsent: [ ^ nil ].
-	^ aBlock value: assoc key value: assoc value
+	^ processes at: aSymbol
 ]
 
 { #category : 'signalling' }

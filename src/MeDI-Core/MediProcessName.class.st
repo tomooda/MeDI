@@ -83,5 +83,5 @@ MediProcessName >> printOn: aStream [
 { #category : 'DSL' }
 MediProcessName >> ~ anArray [
 
-	^ self arguments: anArray
+	^ self shallowCopy arguments: anArray
 ]

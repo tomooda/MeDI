@@ -22,7 +22,8 @@ MediEvent class >> channel: aSymbol [
 { #category : 'DSL' }
 MediEvent >> ! anObject [
 
-	communicationFields := communicationFields ifNil: [ Array with: anObject ] ifNotNil: [ communicationFields copyWith: anObject ]
+	^ self shallowCopy communicationFields:
+		  (communicationFields ifNil: [ Array with: anObject ] ifNotNil: [ communicationFields copyWith: anObject ])
 ]
 
 { #category : 'DSL' }
@@ -34,9 +35,9 @@ MediEvent >> -> aMediProcess [
 { #category : 'DSL' }
 MediEvent >> ? aSymbol [
 
-	communicationFields := communicationFields
-		                       ifNil: [ Array with: (MediParameter identifier: aSymbol) ]
-		                       ifNotNil: [ communicationFields copyWith: (MediParameter identifier: aSymbol) ]
+	^ self shallowCopy communicationFields: (communicationFields
+	ifNil: [ Array with: (MediParameter identifier: aSymbol) ]
+	ifNotNil: [ communicationFields copyWith: (MediParameter identifier: aSymbol) ])
 ]
 
 { #category : 'accessing' }
@@ -127,5 +128,5 @@ MediEvent >> printOn: aStream [
 { #category : 'DSL' }
 MediEvent >> ~ anArray [
 
-	^ self fields: anArray
+	^ self shallowCopy fields: anArray
 ]

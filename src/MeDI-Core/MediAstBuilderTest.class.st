@@ -75,50 +75,29 @@ MediAstBuilderTest >> testP [
 ]
 
 { #category : 'tests' }
-MediAstBuilderTest >> testProcessAtIfPresent [
+MediAstBuilderTest >> testProcessAt [
 
-	| p q x |
+	| p qx q1 |
 	p := m p: #P.
-	m process: #Q params: #( x ) def: p.
-	q := m processAt: #Q ifPresent: [ :params :process | process ].
-	x := m processAt: #Q ifPresent: [ :params :process | params ].
-	self assert: q equals: p.
-	self assert: x isArray.
-	self assert: x size equals: 1.
-	self assert: x first identifier equals: #x.
-	m processAt: #Quuux ifPresent: [ :params :process | self fail ]
+	m process: #Q def: [ :x | p ].
+	qx := m processAt: #Q.
+	q1 := qx value: 1.
+	self assert: q1 equals: p.
+	self should: [ m processAt: #Quuux ] raise: KeyNotFound
 ]
 
 { #category : 'tests' }
 MediAstBuilderTest >> testProcessDef [
 
-	| p q r x |
-	p := m p: #P.
-	m process: #Q def: p.
-	q := m processAt: #Q ifPresent: [ :params :process | process ].
-	self assert: q equals: p.
-	m process: [ :x | #R ] def: p.
-	r := m processAt: #R ifPresent: [ :params :process | process ].
-	x := m processAt: #R ifPresent: [ :params :process | params ].
-	self assert: r equals: p.
-	self assert: x isArray.
-	self assert: x size equals: 1.
-	self assert: x first identifier equals: #x
-]
-
-{ #category : 'tests' }
-MediAstBuilderTest >> testProcessParamsDef [
-
-	| p q xy |
-	p := m p: #P.
-	m process: #Q params: #( x y ) def: p.
-	q := m processAt: #Q ifPresent: [ :params :process | process ].
-	xy := m processAt: #Q ifPresent: [ :params :process | params ].
-	self assert: q equals: p.
-	self assert: xy isArray.
-	self assert: xy size equals: 2.
-	self assert: xy first identifier equals: #x.
-	self assert: xy second identifier equals: #y
+	| stop p q |
+	stop := m stop.
+	m process: #P def: stop.
+	p := m processAt: #P.
+	self assert: p equals: stop.
+	m process: #Q def: [ :x | (m e: #e) ~ { x } -> stop ].
+	q := (m processAt: #Q) value: 1.
+	self assert: q event channel equals: #e.
+	self assert: q event fields equals: { 1 }
 ]
 
 { #category : 'tests' }
