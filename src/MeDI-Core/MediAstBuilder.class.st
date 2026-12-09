@@ -3,10 +3,11 @@
 
 I accept the following expressions.
 ```
-Medi
-* #P~{#x} = #eventA~{#x}!4 -> (#eventB?#y -> #STOP)
-* #Q = #eventB!1 -> STOP | #STOP
-* #R = #P~{1} <{#eventB}> #Q
+m := MediAstBuilder new.
+m
+	process: #P params: {#x} def: (m e: #eventA)~{#x}!4 -> ((m e: #eventB)?#y -> m stop);
+	process: #Q def: (m e: #eventB)!1 -> m stop | m stop;
+	process: #R def: (m p:#P)~{1} <{#eventB}> (m p: #Q)
 ```
 "
 Class {
