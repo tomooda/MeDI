@@ -6,28 +6,52 @@ Class {
 	#tag : 'AST'
 }
 
-{ #category : 'converting' }
-MediProcess >> asMediProcess [
+{ #category : 'DSL' }
+MediProcess >> // aMediProcess [
 
-	^ self
+	^ self interleave: aMediProcess
+]
+
+{ #category : 'DSL' }
+MediProcess >> < anArrayOfSymbol [
+
+	^ MediParallelComposition syncChannels: anArrayOfSymbol with: self with: nil
+]
+
+{ #category : 'DSL' }
+MediProcess >> >> aMediProcess [
+
+	^ MediSequentialComposition with: self with: aMediProcess
+]
+
+{ #category : 'enumerating' }
+MediProcess >> acceptableEventsDo: aBlock [
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'testing' }
-MediProcess >> isMediExternalChoice [
+MediProcess >> acceptsEvent: aMediEvent [
 
-	^ false
+	^ self subclassResponsibility
 ]
 
-{ #category : 'testing' }
-MediProcess >> isMediProcess [
+{ #category : 'DSL' }
+MediProcess >> interleave: aMediProcess [
 
-	^ true
+	^ MediParallelComposition interleave: self and: aMediProcess
 ]
 
 { #category : 'testing' }
 MediProcess >> needsParenthesis [
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'DSL' }
+MediProcess >> sync: anArrayOfSymbol with: aMediProcess [
+
+	^ MediParallelComposition syncChannels: anArrayOfSymbol with: self with: aMediProcess
 ]
 
 { #category : 'DSL' }

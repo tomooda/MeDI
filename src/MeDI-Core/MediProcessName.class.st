@@ -27,6 +27,18 @@ MediProcessName class >> identifier: aSymbol arguments: anArrayOfMediExpression 
 		  yourself
 ]
 
+{ #category : 'enumerating' }
+MediProcessName >> acceptableEventsDo: aBlock [
+
+	
+]
+
+{ #category : 'testing' }
+MediProcessName >> acceptsEvent: aMediEvent [
+
+	^ false
+]
+
 { #category : 'accessing' }
 MediProcessName >> arguments [
 
@@ -66,4 +78,10 @@ MediProcessName >> printOn: aStream [
 					aStream nextPut: $(.
 					arguments do: [ :exp | exp printOn: aStream ] separatedBy: [ aStream nextPutAll: ', ' ].
 					aStream nextPut: $) ] ]
+]
+
+{ #category : 'DSL' }
+MediProcessName >> ~ anArray [
+
+	^ self arguments: anArray
 ]

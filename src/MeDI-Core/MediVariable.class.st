@@ -1,6 +1,6 @@
 Class {
 	#name : 'MediVariable',
-	#superclass : 'MediExpression',
+	#superclass : 'MediNode',
 	#instVars : [
 		'identifier'
 	],

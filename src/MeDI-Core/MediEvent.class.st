@@ -22,40 +22,21 @@ MediEvent class >> channel: aSymbol [
 { #category : 'DSL' }
 MediEvent >> ! anObject [
 
-	^ self appendCommunicationField: anObject asMediExpression
+	communicationFields := communicationFields ifNil: [ Array with: anObject ] ifNotNil: [ communicationFields copyWith: anObject ]
+]
+
+{ #category : 'DSL' }
+MediEvent >> -> aMediProcess [
+
+	^ MediPrefix event: self process: aMediProcess
 ]
 
 { #category : 'DSL' }
 MediEvent >> ? aSymbol [
 
-	^ self appendCommunicationField: aSymbol asMediPattern
-]
-
-{ #category : 'appending' }
-MediEvent >> appendCommunicationField: aMediField [
-
-	^ self copy
-		  communicationFields:
-			  (communicationFields ifNil: [ Array with: aMediField ] ifNotNil: [ communicationFields copyWith: aMediField ]);
-		  yourself
-]
-
-{ #category : 'appending' }
-MediEvent >> appendField: aMediField [
-
-	^ self copy
-		  fields: (fields ifNil: [ Array with: aMediField ] ifNotNil: [ fields copyWith: aMediField ]);
-		  yourself
-]
-
-{ #category : 'appending' }
-MediEvent >> appendFieldParameter: aSymbol [
-
-	| pattern |
-	pattern := MediIdentifierPattern identifier: aSymbol.
-	^ self copy
-		  fields: (fields ifNil: [ Array with: pattern ] ifNotNil: [ fields copyWith: pattern ]);
-		  yourself
+	communicationFields := communicationFields
+		                       ifNil: [ Array with: (MediParameter identifier: aSymbol) ]
+		                       ifNotNil: [ communicationFields copyWith: (MediParameter identifier: aSymbol) ]
 ]
 
 { #category : 'accessing' }
@@ -94,23 +75,50 @@ MediEvent >> fields: anArrayOfMediField [
 	fields := anArrayOfMediField
 ]
 
-{ #category : 'testing' }
-MediEvent >> hasFields [
+{ #category : 'pattern matching' }
+MediEvent >> matches: aMediEvent [
 
-	^ fields notNil or: [ communicationFields notNil ]
+	| communicationFields2 size matches |
+	channel == aMediEvent channel ifFalse: [ ^ nil ].
+	fields = aMediEvent fields ifFalse: [ ^ nil ].
+	communicationFields2 := aMediEvent communicationFields.
+	communicationFields ifNil: [
+			communicationFields2 ifNil: [ ^ true ].
+			^ nil ].
+	communicationFields2 ifNil: [ ^ nil ].
+	size := communicationFields size.
+	communicationFields2 size = size ifFalse: [ ^ nil ].
+	matches := Array new: size.
+	1 to: size do: [ :index |
+			(communicationFields at: index)
+				ifMediParameter: [ :symbol1 |
+						(communicationFields2 at: index)
+							ifMediParameter: [ :symbol2 | ^ nil ]
+							otherwise: [ :obj2 | matches at: index put: symbol1 -> obj2 ] ]
+				otherwise: [ :obj1 |
+						(communicationFields2 at: index)
+							ifMediParameter: [ :symbol2 | matches at: index put: symbol2 -> obj1 ]
+							otherwise: [ :obj2 | ^ nil ] ] ].
+	^ matches
+]
+
+{ #category : 'accessing' }
+MediEvent >> numFields [
+
+	^ (fields ifNil: [ 0 ] ifNotNil: #size) + (communicationFields ifNil: [ 0 ] ifNotNil: #size)
 ]
 
 { #category : 'printing' }
 MediEvent >> printOn: aStream [
 
-	channel storeOn: aStream.
+	aStream nextPutAll: (channel ifNil: [ '-' ]).
 	fields ifNotNil: [
 			fields do: [ :field |
-					aStream nextPut: $~.
+					aStream nextPut: $..
 					field printOn: aStream ] ].
 	communicationFields ifNotNil: [
 			communicationFields do: [ :field |
-					aStream nextPut: (field isMediPattern
+					aStream nextPut: (field isMediParameter
 							 ifTrue: [ $? ]
 							 ifFalse: [ $! ]).
 					field printOn: aStream ] ]
@@ -119,11 +127,5 @@ MediEvent >> printOn: aStream [
 { #category : 'DSL' }
 MediEvent >> ~ anArray [
 
-	^ self copy fields: (anArray collect: #asMediExpression)
-]
-
-{ #category : 'DSL' }
-MediEvent >> ~> aMediProcess [
-
-	^ MediPrefix event: self process: aMediProcess asMediProcess
+	^ self fields: anArray
 ]

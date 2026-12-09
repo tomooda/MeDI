@@ -27,6 +27,24 @@ MediPrefix class >> event: aMediEvent process: aMediProcess [
 		  yourself
 ]
 
+{ #category : 'associating' }
+MediPrefix >> -> aMediProcess [
+
+	^ event -> (process -> aMediProcess)
+]
+
+{ #category : 'enumerating' }
+MediPrefix >> acceptableEventsDo: aBlock [
+
+	aBlock value: event
+]
+
+{ #category : 'testing' }
+MediPrefix >> acceptsEvent: aMediEvent [
+
+	^ (event matches: aMediEvent) notNil
+]
+
 { #category : 'accessing' }
 MediPrefix >> event [
 

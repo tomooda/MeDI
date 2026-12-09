@@ -4,56 +4,142 @@
 I accept the following expressions.
 ```
 Medi
-* #P~{#x} ==> #eventA~{#x}!4 -> (#eventB?#y -> #STOP)
-* #Q ==> #eventB!1 -> STOP | #STOP
-* #R ==> #P~{1} <{#eventB}> #Q
+* #P~{#x} = #eventA~{#x}!4 -> (#eventB?#y -> #STOP)
+* #Q = #eventB!1 -> STOP | #STOP
+* #R = #P~{1} <{#eventB}> #Q
 ```
 "
 Class {
 	#name : 'MediAstBuilder',
 	#superclass : 'Object',
 	#instVars : [
-		'values',
 		'processes',
-		'leftHandSide',
-		'rightHandSide',
-		'state',
-		'leftHandSideParameters'
+		'channels'
 	],
-	#category : 'MeDI-Core',
-	#package : 'MeDI-Core'
+	#category : 'MeDI-Core-Builder',
+	#package : 'MeDI-Core',
+	#tag : 'Builder'
 }
 
 { #category : 'DSL' }
-MediAstBuilder >> * aSymbol [
+MediAstBuilder >> channel: aSymbolOrArray [
 
-	leftHandSide := aSymbol asMediProcess.
-	self leftHandSideMode
+	aSymbolOrArray isArray ifTrue: [ aSymbolOrArray do: [ :symbol | self channel: symbol ] ].
+	(channels includes: aSymbolOrArray) ifTrue: [ ^ self duplicatedChannelDeclarationError: aSymbolOrArray ].
+	channels add: aSymbolOrArray
 ]
 
-{ #category : 'parsing states' }
-MediAstBuilder >> ifLeftHandSideMode: aBlock [
+{ #category : 'signalling' }
+MediAstBuilder >> duplicatedChannelDeclarationError: aSymbol [
 
-	^ state = #leftHandSide ifTrue: aBlock
+	^ self error: 'Channel name ' , aSymbol storeString , ' is already declared.'
 ]
 
-{ #category : 'parsing states' }
-MediAstBuilder >> leftHandSideMode [
+{ #category : 'signalling' }
+MediAstBuilder >> duplicatedEventDeclarationError: aSymbol [
 
-	state := #leftHandSide
+	^ self error: 'Event name ' , aSymbol storeString , ' is already declared.'
 ]
 
-{ #category : 'signaling' }
-MediAstBuilder >> multipleParametersDeclarationError [
+{ #category : 'signalling' }
+MediAstBuilder >> duplicatedProcessDefinitionError: aSymbol [
 
-	^ self error: 'Parameters declaration appeared twice in a left-hand side'
+	^ self error: 'Process name ' , aSymbol storeString , ' is already defined.'
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> ~ anArrayOfSymbol [
+MediAstBuilder >> e: aSymbol [
 
-	self ifLeftHandSideMode: [
-		leftHandSideParameters
-			ifNil: [ leftHandSideParameters := anArrayOfSymbol ]
-			ifNotNil: [ self multipleParametersDeclarationError ] ]
+	^ MediEvent channel: aSymbol
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> event: aSymbolOrArray [
+
+	aSymbolOrArray isArray ifTrue: [ aSymbolOrArray do: [ :symbol | self event: symbol ] ].
+	(channels includes: aSymbolOrArray) ifTrue: [ ^ self duplicatedEventDeclarationError: aSymbolOrArray ].
+	channels add: aSymbolOrArray
+]
+
+{ #category : 'testing' }
+MediAstBuilder >> hasChannel: aSymbol [
+
+	^ channels includes: aSymbol
+]
+
+{ #category : 'testing' }
+MediAstBuilder >> hasProcess: aSymbol [
+
+	^ processes includesKey: aSymbol
+]
+
+{ #category : 'initialization' }
+MediAstBuilder >> initialize [
+
+	super initialize.
+	channels := Set new.
+	processes := Dictionary new
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> p: aSymbol [
+
+	^ MediProcessName identifier: aSymbol asSymbol
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> process: aSymbolOrBlock def: aMediProcess [
+
+	| name params |
+	aSymbolOrBlock isBlock ifTrue: [
+			params := aSymbolOrBlock argumentNames collect: [ :parameter | MediParameter identifier: parameter ].
+			name := aSymbolOrBlock valueWithArguments: params ].
+	aSymbolOrBlock isSymbol ifTrue: [
+			params := nil.
+			name := aSymbolOrBlock ].
+	name ifNil: [ ^ self processDefinitionNameMissingError ].
+	(processes at: name ifAbsent: [ nil ]) ifNotNil: [ ^ self duplicatedProcessDefinitionError: name ].
+	processes at: name put: params -> aMediProcess
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> process: aSymbol params: anArrayOfSymbol def: aMediProcess [
+
+	| name params |
+	params := anArrayOfSymbol collect: [ :symbol | MediParameter identifier: symbol ].
+	name := aSymbol asSymbol.
+	(processes at: name ifAbsent: [ nil ]) ifNotNil: [ ^ self duplicatedProcessDefinitionError: name ].
+	processes at: name put: params -> aMediProcess
+]
+
+{ #category : 'accessing' }
+MediAstBuilder >> processAt: aSymbol ifPresent: aBlock [
+
+	| assoc |
+	assoc := processes at: aSymbol ifAbsent: [ ^ nil ].
+	^ aBlock value: assoc key value: assoc value
+]
+
+{ #category : 'signalling' }
+MediAstBuilder >> processDefinitionNameMissingError [
+
+	^ self error: 'Process name should be given as a symbol (no arguments) or a block (parametric).'
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> skip [
+
+	^ MediSkip current
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> stop [
+
+	^ MediStop current
+]
+
+{ #category : 'DSL' }
+MediAstBuilder >> v: aSymbol [
+
+	^ MediVariable identifier: aSymbol
 ]

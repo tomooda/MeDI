@@ -9,10 +9,22 @@ Class {
 	#tag : 'AST'
 }
 
-{ #category : 'accessing' }
+{ #category : 'singleton' }
 MediStop class >> current [
 
-	^ current ifNil: [ self new ]
+	^ current ifNil: [ current := self new ]
+]
+
+{ #category : 'enumerating' }
+MediStop >> acceptableEventsDo: aBlock [
+
+	
+]
+
+{ #category : 'testing' }
+MediStop >> acceptsEvent: aMediEvent [
+
+	^ false
 ]
 
 { #category : 'testing' }

@@ -21,10 +21,16 @@ MediExternalChoice class >> with: aMediProcess with: anotherMediProcess [
 					   ifFalse: [ stream nextPut: anotherMediProcess ] ])
 ]
 
-{ #category : 'testing' }
-MediExternalChoice >> isMediExternalChoice [
+{ #category : 'enumerating' }
+MediExternalChoice >> acceptableEventsDo: aBlock [
 
-	^ true
+	processes do: [ :process | process acceptableEventsDo: aBlock ]
+]
+
+{ #category : 'testing' }
+MediExternalChoice >> acceptsEvent: aMediEvent [
+
+	^ processes anySatisfy: [ :process | process acceptsEvent: aMediEvent ]
 ]
 
 { #category : 'testing' }

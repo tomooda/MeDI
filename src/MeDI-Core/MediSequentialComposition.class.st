@@ -1,0 +1,63 @@
+Class {
+	#name : 'MediSequentialComposition',
+	#superclass : 'MediProcess',
+	#instVars : [
+		'processes'
+	],
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
+}
+
+{ #category : 'instance creation' }
+MediSequentialComposition class >> with: aMediProcess with: anotherMediProcess [
+
+	^ self new processes: (Array streamContents: [ :stream |
+				   aMediProcess class = self
+					   ifTrue: [ stream nextPutAll: aMediProcess processes ]
+					   ifFalse: [ stream nextPut: aMediProcess ].
+				   anotherMediProcess class = self
+					   ifTrue: [ stream nextPutAll: anotherMediProcess processes ]
+					   ifFalse: [ stream nextPut: anotherMediProcess ] ])
+]
+
+{ #category : 'enumerating' }
+MediSequentialComposition >> acceptableEventsDo: aBlock [
+
+	processes first acceptableEventsDo: aBlock
+]
+
+{ #category : 'testing' }
+MediSequentialComposition >> acceptsEvent: aMediEvent [
+
+	^ processes first acceptsEvent: aMediEvent
+]
+
+{ #category : 'testing' }
+MediSequentialComposition >> needsParenthesis [
+
+	^ true
+]
+
+{ #category : 'printing' }
+MediSequentialComposition >> printOn: aStream [
+
+	processes
+		do: [ :process |
+				process needsParenthesis ifTrue: [ aStream nextPut: $( ].
+				process printOn: aStream.
+				process needsParenthesis ifTrue: [ aStream nextPut: $) ] ]
+		separatedBy: [ aStream nextPutAll: ' ; ' ]
+]
+
+{ #category : 'accessing' }
+MediSequentialComposition >> processes [
+
+	^ processes
+]
+
+{ #category : 'accessing' }
+MediSequentialComposition >> processes: anArrayOfMediProcess [
+
+	processes := anArrayOfMediProcess
+]
