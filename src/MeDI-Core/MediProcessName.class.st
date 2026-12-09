@@ -27,6 +27,12 @@ MediProcessName class >> identifier: aSymbol arguments: anArrayOfMediExpression 
 		  yourself
 ]
 
+{ #category : 'comparing' }
+MediProcessName >> = anObject [
+
+	^ self class = anObject class and: [ identifier == anObject identifier and: [ arguments = anObject arguments ] ]
+]
+
 { #category : 'enumerating' }
 MediProcessName >> acceptableEventsDo: aBlock [
 
@@ -49,6 +55,12 @@ MediProcessName >> arguments [
 MediProcessName >> arguments: anArrayOfMediExpression [
 
 	arguments := anArrayOfMediExpression
+]
+
+{ #category : 'comparing' }
+MediProcessName >> hash [
+
+	^ self class hash bitXor: (identifier identityHash bitXor: arguments hash)
 ]
 
 { #category : 'accessing' }

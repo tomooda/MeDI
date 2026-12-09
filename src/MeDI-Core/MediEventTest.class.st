@@ -2,7 +2,8 @@ Class {
 	#name : 'MediEventTest',
 	#superclass : 'TestCase',
 	#instVars : [
-		'e'
+		'e',
+		'm'
 	],
 	#category : 'MeDI-Core-Tests',
 	#package : 'MeDI-Core',
@@ -12,38 +13,62 @@ Class {
 { #category : 'running' }
 MediEventTest >> setUp [
 
-	e := MediEvent channel: #e
+	m := MediAstBuilder new.
+	e := m e: #e
+]
+
+{ #category : 'running' }
+MediEventTest >> testEquality [
+
+	self assert: e equals: (m e: #e).
+	self deny: e equals: (m e: #e1).
+	self assert: e ~ { 1 } equals: (m e: #e) ~ { 1 }.
+	self deny: e ~ { 1 } equals: (m e: #e) ~ { 2 }.
+	self assert: e ! 1 equals: (m e: #e) ! 1.
+	self deny: e ! 1 equals: (m e: #e) ! 2.
+	self assert: e ? #x equals: (m e: #e) ? #x.
+	self deny: e ? #x equals: (m e: #e) ? #y
 ]
 
 { #category : 'tests' }
 MediEventTest >> testFields [
 
 	self assert: e fields isNil.
-	e ~ { 0 }.
-	self assert: e fields equals: { 0 }.
-	e ~ {
-		1.
-		#foo.
-		{ 'quuux' } }.
-	self assert: e fields equals: {
-			1.
-			#foo.
-			{ 'quuux' } }
+	self assert: (e ~ { 0 }) fields equals: { 0 }.
+	self assert: e fields isNil.
+	self
+		assert: (e ~ {
+				 1.
+				 #foo.
+				 { 'quuux' } }) fields
+		equals: {
+				1.
+				#foo.
+				{ 'quuux' } }
+]
+
+{ #category : 'running' }
+MediEventTest >> testHash [
+
+	self assert: e hash equals: (m e: #e) hash.
+	self assert: (e ~ { 1 }) hash equals: ((m e: #e) ~ { 1 }) hash.
+	self assert: (e ! 1) hash equals: ((m e: #e) ! 1) hash.
+	self assert: (e ? #x) hash equals: ((m e: #e) ? #x) hash
 ]
 
 { #category : 'tests' }
 MediEventTest >> testInput [
 
 	self assert: e communicationFields isNil.
-	e ? #x.
-	self assert: e fields isNil.
-	self assert: e communicationFields size equals: 1.
-	self assert: e communicationFields first identifier equals: #x.
-	e ? #y.
-	self assert: e fields isNil.
-	self assert: e communicationFields size equals: 2.
-	self assert: e communicationFields first identifier equals: #x.
-	self assert: e communicationFields second identifier equals: #y
+	self assert: (e ? #x) fields isNil.
+	self assert: (e ? #x) communicationFields size equals: 1.
+	self assert: (e ? #x) communicationFields first identifier equals: #x.
+	self assert: e communicationFields isNil.
+	self assert: (e ? #x ? #y) fields isNil.
+	self assert: (e ? #x ? #y) communicationFields size equals: 2.
+	self assert: (e ? #x ? #y) communicationFields first identifier equals: #x.
+	self assert: (e ? #x ? #y) communicationFields second identifier equals: #y.
+	self assert: e communicationFields isNil
 ]
 
 { #category : 'tests' }
@@ -66,27 +91,22 @@ MediEventTest >> testMatches [
 MediEventTest >> testNumFields [
 
 	self assert: e numFields equals: 0.
-	e ~ { 1. 2. 3 }.
-	self assert: e numFields equals: 3.
-	e ! 4.
-	self assert: e numFields equals: 4.
-	e ? #x.
-	self assert: e numFields equals: 5
+	self assert: (e ~ { 1. 2. 3 }) numFields equals: 3.
+	self assert: (e ~ { 1. 2. 3 } ! 4) numFields equals: 4.
+	self assert: (e ~ { 1. 2. 3 } ! 4 ? #x) numFields equals: 5
 ]
 
 { #category : 'tests' }
 MediEventTest >> testOutput [
 
 	self assert: e communicationFields isNil.
-	e ! 0.
-	self assert: e fields isNil.
-	self assert: e communicationFields size equals: 1.
-	self assert: e communicationFields first equals: 0.
-	e ! #symbol.
-	self assert: e fields isNil.
-	self assert: e communicationFields size equals: 2.
-	self assert: e communicationFields first equals: 0.
-	self assert: e communicationFields second equals: #symbol
+	self assert: (e ! 0) fields isNil.
+	self assert: (e ! 0) communicationFields size equals: 1.
+	self assert: (e ! 0) communicationFields first equals: 0.
+	self assert: (e ! 0 ! #symbol) fields isNil.
+	self assert: (e ! 0 ! #symbol) communicationFields size equals: 2.
+	self assert: (e ! 0 ! #symbol) communicationFields first equals: 0.
+	self assert: (e ! 0 ! #symbol) communicationFields second equals: #symbol
 ]
 
 { #category : 'tests' }

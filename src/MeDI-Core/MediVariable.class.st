@@ -17,6 +17,12 @@ MediVariable class >> identifier: aSymbol [
 		  yourself
 ]
 
+{ #category : 'comparing' }
+MediVariable >> = anObject [
+
+	^ self class = anObject class and: [ identifier == anObject identifier ]
+]
+
 { #category : 'accessing' }
 MediVariable >> identifier [
 

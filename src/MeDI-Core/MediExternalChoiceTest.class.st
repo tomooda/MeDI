@@ -43,3 +43,26 @@ MediExternalChoiceTest >> testAcceptsEvent [
 	self assert: (e1 -> stop | (e2 -> stop) acceptsEvent: e2).
 	self deny: (e1 -> stop | (e2 -> stop) acceptsEvent: e3)
 ]
+
+{ #category : 'running' }
+MediExternalChoiceTest >> testEquality [
+
+	| p q r |
+	p := m p: #P.
+	q := m p: #Q.
+	r := m p: #R.
+	self deny: p | q identicalTo: p | q.
+	self assert: p | q equals: p | q.
+	self deny: p | q equals: q | p.
+	self deny: p | q equals: p | r.
+	self deny: p | q equals: r | q
+]
+
+{ #category : 'running' }
+MediExternalChoiceTest >> testHash [
+
+	| p q |
+	p := m p: #P.
+	q := m p: #Q.
+	self assert: (p | q) hash equals: (p | q) hash
+]

@@ -71,3 +71,34 @@ MediParallelCompositionTest >> testAcceptsEvent [
 	self assert: (e1 -> stop < { #e3 } > (e2 -> stop) acceptsEvent: e1).
 	self assert: (e1 -> stop < { #e3 } > (e2 -> stop) acceptsEvent: e2)
 ]
+
+{ #category : 'running' }
+MediParallelCompositionTest >> testEquality [
+
+	| p q r e1 e2 |
+	p := m p: #P.
+	q := m p: #Q.
+	r := m p: #R.
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	self assert: p < { e1 } > q equals: p < { e1 } > q.
+	self deny: p < { e1 } > q identicalTo: p < { e1 } > q.
+	self deny: p < { e1 } > q equals: r < { e1 } > q.
+	self deny: p < { e1 } > q equals: p < { e1 } > r.
+	self deny: p < { e1 } > q equals: p < { e2 } > q.
+	self assert: p // q equals: p // q.
+	self deny: p // q identicalTo: p // q.
+	self deny: p // q equals: r // q.
+	self deny: p // q equals: p // r
+]
+
+{ #category : 'running' }
+MediParallelCompositionTest >> testHash [
+
+	| p q e1 |
+	p := m p: #P.
+	q := m p: #Q.
+	e1 := m e: #e1.
+	self assert: (p < { e1 } > q) hash equals: (p < { e1 } > q) hash.
+	self assert: (p // q) hash equals: (p // q) hash
+]

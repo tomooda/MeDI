@@ -21,6 +21,12 @@ MediExternalChoice class >> with: aMediProcess with: anotherMediProcess [
 					   ifFalse: [ stream nextPut: anotherMediProcess ] ])
 ]
 
+{ #category : 'comparing' }
+MediExternalChoice >> = anObject [
+
+	^ self class = anObject class and: [ processes = anObject processes ]
+]
+
 { #category : 'enumerating' }
 MediExternalChoice >> acceptableEventsDo: aBlock [
 
@@ -31,6 +37,12 @@ MediExternalChoice >> acceptableEventsDo: aBlock [
 MediExternalChoice >> acceptsEvent: aMediEvent [
 
 	^ processes anySatisfy: [ :process | process acceptsEvent: aMediEvent ]
+]
+
+{ #category : 'comparing' }
+MediExternalChoice >> hash [
+
+	^ self class hash bitXor: processes hash
 ]
 
 { #category : 'testing' }

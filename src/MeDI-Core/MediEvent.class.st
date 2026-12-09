@@ -32,6 +32,13 @@ MediEvent >> -> aMediProcess [
 	^ MediPrefix event: self process: aMediProcess
 ]
 
+{ #category : 'comparing' }
+MediEvent >> = anObject [
+
+	^ self class = anObject class and: [
+		  channel == anObject channel and: [ fields = anObject fields and: [ communicationFields = anObject communicationFields ] ] ]
+]
+
 { #category : 'DSL' }
 MediEvent >> ? aSymbol [
 
@@ -74,6 +81,12 @@ MediEvent >> fields [
 MediEvent >> fields: anArrayOfMediField [
 
 	fields := anArrayOfMediField
+]
+
+{ #category : 'comparing' }
+MediEvent >> hash [
+
+	^ self class hash bitXor: (channel identityHash bitXor: (fields hash bitXor: communicationFields hash))
 ]
 
 { #category : 'pattern matching' }

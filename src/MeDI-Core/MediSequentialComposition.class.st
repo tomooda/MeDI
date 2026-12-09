@@ -21,6 +21,12 @@ MediSequentialComposition class >> with: aMediProcess with: anotherMediProcess [
 					   ifFalse: [ stream nextPut: anotherMediProcess ] ])
 ]
 
+{ #category : 'comparing' }
+MediSequentialComposition >> = anObject [
+
+	^ self class = anObject class and: [ processes = anObject processes ]
+]
+
 { #category : 'enumerating' }
 MediSequentialComposition >> acceptableEventsDo: aBlock [
 
@@ -31,6 +37,12 @@ MediSequentialComposition >> acceptableEventsDo: aBlock [
 MediSequentialComposition >> acceptsEvent: aMediEvent [
 
 	^ processes first acceptsEvent: aMediEvent
+]
+
+{ #category : 'comparing' }
+MediSequentialComposition >> hash [
+
+	^ self class hash bitXor: processes hash
 ]
 
 { #category : 'testing' }

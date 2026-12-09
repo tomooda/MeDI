@@ -15,7 +15,7 @@ MediSequentialCompositionTest >> setUp [
 	m := MediAstBuilder new
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediSequentialCompositionTest >> testAcceptableEventsDo [
 
 	| e1 e2 p e3 e4 q events |
@@ -29,7 +29,7 @@ MediSequentialCompositionTest >> testAcceptableEventsDo [
 	self assert: events equals: { e1 }
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediSequentialCompositionTest >> testAcceptsEvent [
 
 	| stop e1 e2 e3 |
@@ -40,4 +40,27 @@ MediSequentialCompositionTest >> testAcceptsEvent [
 	self assert: (e1 -> stop >> (e2 -> stop) acceptsEvent: e1).
 	self deny: (e1 -> stop >> (e2 -> stop) acceptsEvent: e2).
 	self deny: (e1 -> stop >> (e2 -> stop) acceptsEvent: e3)
+]
+
+{ #category : 'tests' }
+MediSequentialCompositionTest >> testEquality [
+
+	| p q r |
+	p := m p: #P.
+	q := m p: #Q.
+	r := m p: #R.
+	self deny: p >> q identicalTo: p >> q.
+	self assert: p >> q equals: p >> q.
+	self deny: p >> q equals: q >> p.
+	self deny: p >> q equals: p >> r.
+	self deny: p >> q equals: r >> q
+]
+
+{ #category : 'tests' }
+MediSequentialCompositionTest >> testHash [
+
+	| p q |
+	p := m p: #P.
+	q := m p: #Q.
+	self assert: (p >> q) hash equals: (p >> q) hash
 ]

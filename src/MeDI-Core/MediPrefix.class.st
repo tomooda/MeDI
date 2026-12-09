@@ -33,6 +33,12 @@ MediPrefix >> -> aMediProcess [
 	^ event -> (process -> aMediProcess)
 ]
 
+{ #category : 'comparing' }
+MediPrefix >> = anObject [
+
+	^ self class = anObject class and: [ event = anObject event and: [ process = anObject process ] ]
+]
+
 { #category : 'enumerating' }
 MediPrefix >> acceptableEventsDo: aBlock [
 
@@ -55,6 +61,12 @@ MediPrefix >> event [
 MediPrefix >> event: aMediEvent [
 
 	event := aMediEvent
+]
+
+{ #category : 'comparing' }
+MediPrefix >> hash [
+
+	^ self class hash bitXor: (event hash bitXor: process hash)
 ]
 
 { #category : 'testing' }

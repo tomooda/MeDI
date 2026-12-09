@@ -17,6 +17,18 @@ MediParameter class >> identifier: aSymbol [
 		  yourself
 ]
 
+{ #category : 'comparing' }
+MediParameter >> = anObject [
+
+	^ self class = anObject class and: [ identifier == anObject identifier ]
+]
+
+{ #category : 'comparing' }
+MediParameter >> hash [
+
+	^ self class hash bitXor: identifier identityHash
+]
+
 { #category : 'accessing' }
 MediParameter >> identifier [
 

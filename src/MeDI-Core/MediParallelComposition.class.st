@@ -30,6 +30,13 @@ MediParallelComposition class >> syncChannels: aSetOfSymbol with: aMediProcess w
 		  yourself
 ]
 
+{ #category : 'comparing' }
+MediParallelComposition >> = anObject [
+
+	^ self class = anObject class and: [
+		  channels = anObject channels and: [ process1 = anObject process1 and: [ process2 = anObject process2 ] ] ]
+]
+
 { #category : 'DSL' }
 MediParallelComposition >> > aMediProcess [
 
@@ -71,6 +78,12 @@ MediParallelComposition >> channels [
 MediParallelComposition >> channels: aSetOfSymbol [
 
 	channels := aSetOfSymbol
+]
+
+{ #category : 'comparing' }
+MediParallelComposition >> hash [
+
+	^ self class hash bitXor: (channels hash bitXor: (process1 hash bitXor: process2 hash))
 ]
 
 { #category : 'testing' }
