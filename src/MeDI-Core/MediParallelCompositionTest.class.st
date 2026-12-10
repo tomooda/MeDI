@@ -15,7 +15,7 @@ MediParallelCompositionTest >> setUp [
 	m := MediAstBuilder new
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediParallelCompositionTest >> testAcceptableEventsDo [
 
 	| e1 e2 e3 e4 stop |
@@ -52,7 +52,7 @@ MediParallelCompositionTest >> testAcceptableEventsDo [
 		equals: { e1 } asSet
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediParallelCompositionTest >> testAcceptsEvent [
 
 	| e1 e2 e3 e4 stop |
@@ -72,7 +72,7 @@ MediParallelCompositionTest >> testAcceptsEvent [
 	self assert: (e1 -> stop < { #e3 } > (e2 -> stop) acceptsEvent: e2)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediParallelCompositionTest >> testEquality [
 
 	| p q r e1 e2 |
@@ -92,7 +92,7 @@ MediParallelCompositionTest >> testEquality [
 	self deny: p // q equals: p // r
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediParallelCompositionTest >> testHash [
 
 	| p q e1 |
@@ -101,4 +101,17 @@ MediParallelCompositionTest >> testHash [
 	e1 := m e: #e1.
 	self assert: (p < { e1 } > q) hash equals: (p < { e1 } > q) hash.
 	self assert: (p // q) hash equals: (p // q) hash
+]
+
+{ #category : 'tests' }
+MediParallelCompositionTest >> testReduceWith [
+
+	| e1 e2 skip stop p |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	skip := m skip.
+	stop := m stop.
+	self assert: ((p := e1 -> skip // (e2 -> skip)) reduceWith: m) identicalTo: p.
+	self assert: (stop // (p := e2 -> skip) reduceWith: m) identicalTo: p.
+	self assert: ((p := e2 -> skip) // stop reduceWith: m) identicalTo: p
 ]

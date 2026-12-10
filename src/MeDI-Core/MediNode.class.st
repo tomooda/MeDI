@@ -5,3 +5,9 @@ Class {
 	#package : 'MeDI-Core',
 	#tag : 'AST'
 }
+
+{ #category : 'evaluating' }
+MediNode >> reduceWith: aMediNamespace [
+
+	^ self
+]

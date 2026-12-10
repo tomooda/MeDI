@@ -28,7 +28,25 @@ MediStop >> acceptsEvent: aMediEvent [
 ]
 
 { #category : 'testing' }
+MediStop >> isSkipOrStop [
+
+	^ true
+]
+
+{ #category : 'testing' }
+MediStop >> isStop [
+
+	^ true
+]
+
+{ #category : 'testing' }
 MediStop >> needsParenthesis [
 
 	^ false
+]
+
+{ #category : 'printing' }
+MediStop >> printOn: aStream [
+
+	aStream nextPutAll: 'STOP'
 ]

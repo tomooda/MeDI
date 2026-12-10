@@ -115,3 +115,11 @@ MediParallelComposition >> process2: anObject [
 
 	process2 := anObject
 ]
+
+{ #category : 'evaluating' }
+MediParallelComposition >> reduceWith: aMediNamespace [
+
+	(channels isNil or: [ channels isEmpty ]) ifTrue: [
+			process1 isSkipOrStop ifTrue: [ ^ process2 reduceWith: aMediNamespace ].
+			process2 isSkipOrStop ifTrue: [ ^ process1 reduceWith: aMediNamespace ] ]
+]

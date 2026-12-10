@@ -73,3 +73,11 @@ MediExternalChoice >> processes: anArrayOfMediProcess [
 
 	processes := anArrayOfMediProcess
 ]
+
+{ #category : 'evaluating' }
+MediExternalChoice >> reduceWith: aMediNamespace [
+
+	processes size = 0 ifTrue: [ ^ aMediNamespace stop ].
+	processes size = 1 ifTrue: [ ^ processes first reduceWith: aMediNamespace ].
+	(processes anySatisfy: #isStop) ifTrue: [ ^ (self shallowCopy processes: (processes reject: #isStop)) reduceWith: aMediNamespace ]
+]

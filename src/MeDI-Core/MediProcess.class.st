@@ -43,6 +43,24 @@ MediProcess >> interleave: aMediProcess [
 ]
 
 { #category : 'testing' }
+MediProcess >> isSkip [
+
+	^ false
+]
+
+{ #category : 'testing' }
+MediProcess >> isSkipOrStop [
+
+	^ false
+]
+
+{ #category : 'testing' }
+MediProcess >> isStop [
+
+	^ false
+]
+
+{ #category : 'testing' }
 MediProcess >> needsParenthesis [
 
 	^ self subclassResponsibility

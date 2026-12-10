@@ -92,6 +92,14 @@ MediProcessName >> printOn: aStream [
 					aStream nextPut: $) ] ]
 ]
 
+{ #category : 'evaluating' }
+MediProcessName >> reduceWith: aMediNamespace [
+
+	^ arguments
+		  ifNil: [ (aMediNamespace processAt: identifier) reduceWith: aMediNamespace ]
+		  ifNotNil: [ ((aMediNamespace processAt: identifier) valueWithArguments: arguments) reduceWith: aMediNamespace ]
+]
+
 { #category : 'DSL' }
 MediProcessName >> ~ anArray [
 

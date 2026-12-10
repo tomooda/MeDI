@@ -28,7 +28,25 @@ MediSkip >> acceptsEvent: aMediEvent [
 ]
 
 { #category : 'testing' }
+MediSkip >> isSkip [
+
+	^ true
+]
+
+{ #category : 'testing' }
+MediSkip >> isSkipOrStop [
+
+	^ true
+]
+
+{ #category : 'testing' }
 MediSkip >> needsParenthesis [
 
 	^ false
+]
+
+{ #category : 'printing' }
+MediSkip >> printOn: aStream [
+
+	aStream nextPutAll: 'SKIP'
 ]

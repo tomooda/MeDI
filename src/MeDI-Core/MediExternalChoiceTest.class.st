@@ -15,7 +15,7 @@ MediExternalChoiceTest >> setUp [
 	m := MediAstBuilder new
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediExternalChoiceTest >> testAcceptableEventsDo [
 
 	| e1 e2 p e3 e4 q events |
@@ -31,7 +31,7 @@ MediExternalChoiceTest >> testAcceptableEventsDo [
 			e3 }
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediExternalChoiceTest >> testAcceptsEvent [
 
 	| stop e1 e2 e3 |
@@ -44,7 +44,7 @@ MediExternalChoiceTest >> testAcceptsEvent [
 	self deny: (e1 -> stop | (e2 -> stop) acceptsEvent: e3)
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediExternalChoiceTest >> testEquality [
 
 	| p q r |
@@ -58,11 +58,26 @@ MediExternalChoiceTest >> testEquality [
 	self deny: p | q equals: r | q
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 MediExternalChoiceTest >> testHash [
 
 	| p q |
 	p := m p: #P.
 	q := m p: #Q.
 	self assert: (p | q) hash equals: (p | q) hash
+]
+
+{ #category : 'tests' }
+MediExternalChoiceTest >> testReduceWith [
+
+	| e1 skip stop p q r |
+	e1 := m e: #e1.
+	stop := m stop.
+	p := e1 -> stop.
+	q := e1 -> skip.
+	r := p | q.
+	self assert: (r reduceWith: m) identicalTo: r.
+	self assert: (p | stop reduceWith: m) identicalTo: p.
+	self assert: (stop | p reduceWith: m) identicalTo: p.
+	self assert: (stop | stop reduceWith: m) identicalTo: stop
 ]

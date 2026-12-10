@@ -73,3 +73,14 @@ MediSequentialComposition >> processes: anArrayOfMediProcess [
 
 	processes := anArrayOfMediProcess
 ]
+
+{ #category : 'evaluating' }
+MediSequentialComposition >> reduceWith: aMediNamespace [
+
+	| p |
+	processes size = 0 ifTrue: [ ^ aMediNamespace stop ].
+	processes size = 1 ifTrue: [ ^ processes first reduceWith: aMediNamespace ].
+	p := processes first.
+	p isStop ifTrue: [ ^ p ].
+	p isSkip ifTrue: [ ^ (self shallowCopy processes: processes copyWithoutFirst) reduceWith: aMediNamespace ]
+]

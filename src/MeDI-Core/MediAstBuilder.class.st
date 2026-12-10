@@ -5,9 +5,10 @@ I accept the following expressions.
 ```
 MediAstBuilder buildWith: [:m |
 m
-	process: #P def: [:e | (m e: #eventA)~{#x}!4 -> ((m e: #eventB)?#y -> m stop)];
-	process: #Q def: (m e: #eventB)!1 -> m stop | m stop;
-	process: #R def: (m p:#P)~{1} <{#eventB}> (m p: #Q)]
+	channel: {#eventA . #eventB};
+	process: #P def: (m e: #eventA)!{1} -> m stop | m stop;
+	process: #Q def: [:x | (m e: #eventB)~{x} -> ((m e: #eventA)?[:y | m stop])];
+	process: #R def: (m p:#P) <{#eventB}> ((m p: #Q)~{1}). ^ m]
 ```
 "
 Class {
@@ -31,7 +32,9 @@ MediAstBuilder class >> buildWith: aBlock [
 { #category : 'DSL' }
 MediAstBuilder >> channel: aSymbolOrArray [
 
-	aSymbolOrArray isArray ifTrue: [ aSymbolOrArray do: [ :symbol | self channel: symbol ] ].
+	aSymbolOrArray isArray ifTrue: [
+			aSymbolOrArray do: [ :symbol | self channel: symbol ].
+			^ self ].
 	(channels includes: aSymbolOrArray) ifTrue: [ ^ self duplicatedChannelDeclarationError: aSymbolOrArray ].
 	channels add: aSymbolOrArray
 ]
@@ -124,10 +127,4 @@ MediAstBuilder >> skip [
 MediAstBuilder >> stop [
 
 	^ MediStop current
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> v: aSymbol [
-
-	^ MediVariable identifier: aSymbol
 ]

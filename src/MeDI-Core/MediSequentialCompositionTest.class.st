@@ -64,3 +64,16 @@ MediSequentialCompositionTest >> testHash [
 	q := m p: #Q.
 	self assert: (p >> q) hash equals: (p >> q) hash
 ]
+
+{ #category : 'tests' }
+MediSequentialCompositionTest >> testReduceWith [
+
+	| e1 e2 skip stop p |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	skip := m skip.
+	stop := m stop.
+	self assert: ((p := e1 -> skip >> (e2 -> skip)) reduceWith: m) identicalTo: p.
+	self assert: (stop >> (e2 -> skip) reduceWith: m) identicalTo: stop.
+	self assert: (skip >> (p := e2 -> skip) reduceWith: m) identicalTo: p
+]

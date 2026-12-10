@@ -1,0 +1,52 @@
+Class {
+	#name : 'MediAbstractPrefix',
+	#superclass : 'MediProcess',
+	#instVars : [
+		'event'
+	],
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
+}
+
+{ #category : 'comparing' }
+MediAbstractPrefix >> = anObject [
+
+	^ self class = anObject class and: [ event = anObject event  ]
+]
+
+{ #category : 'enumerating' }
+MediAbstractPrefix >> acceptableEventsDo: aBlock [
+
+	aBlock value: event
+]
+
+{ #category : 'testing' }
+MediAbstractPrefix >> acceptsEvent: aMediEvent [
+
+	^ event matches: aMediEvent
+]
+
+{ #category : 'accessing' }
+MediAbstractPrefix >> event [
+
+	^ event
+]
+
+{ #category : 'accessing' }
+MediAbstractPrefix >> event: aMediEvent [
+
+	event := aMediEvent
+]
+
+{ #category : 'comparing' }
+MediAbstractPrefix >> hash [
+
+	^ self class hash bitXor: event hash
+]
+
+{ #category : 'testing' }
+MediAbstractPrefix >> needsParenthesis [
+
+	^ true
+]

@@ -30,8 +30,7 @@ MediAstBuilderTest >> testE [
 	event := m e: #e.
 	self deny: (m hasChannel: #e).
 	self assert: event channel identicalTo: #e.
-	self assert: event fields isNil.
-	self assert: event communicationFields isNil
+	self assert: event fields isNil
 ]
 
 { #category : 'tests' }
@@ -98,13 +97,4 @@ MediAstBuilderTest >> testProcessDef [
 	q := (m processAt: #Q) value: 1.
 	self assert: q event channel equals: #e.
 	self assert: q event fields equals: { 1 }
-]
-
-{ #category : 'tests' }
-MediAstBuilderTest >> testV [
-
-	| variable |
-	variable := m v: #x.
-	self assert: variable class identicalTo: MediVariable.
-	self assert: variable identifier identicalTo: #x
 ]

@@ -1,5 +1,5 @@
 Class {
-	#name : 'MediPrefixTest',
+	#name : 'MediAbstractPrefixTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'm'
@@ -10,13 +10,13 @@ Class {
 }
 
 { #category : 'running' }
-MediPrefixTest >> setUp [
+MediAbstractPrefixTest >> setUp [
 
 	m := MediAstBuilder new
 ]
 
 { #category : 'running' }
-MediPrefixTest >> testAcceptableEventsDo [
+MediAbstractPrefixTest >> testAcceptableEventsDo [
 
 	| e1 e2 p events |
 	e1 := m e: #e1.
@@ -27,7 +27,7 @@ MediPrefixTest >> testAcceptableEventsDo [
 ]
 
 { #category : 'running' }
-MediPrefixTest >> testAcceptsEvent [
+MediAbstractPrefixTest >> testAcceptsEvent [
 
 	| e1 e2 e3 stop |
 	e1 := m e: #e1.
@@ -40,7 +40,7 @@ MediPrefixTest >> testAcceptsEvent [
 ]
 
 { #category : 'running' }
-MediPrefixTest >> testEquality [
+MediAbstractPrefixTest >> testEquality [
 
 	| e1 e2 p q |
 	e1 := m e: #e1.
@@ -54,7 +54,7 @@ MediPrefixTest >> testEquality [
 ]
 
 { #category : 'running' }
-MediPrefixTest >> testHash [
+MediAbstractPrefixTest >> testHash [
 
 	| e1 e2 p q |
 	e1 := m e: #e1.
@@ -65,4 +65,14 @@ MediPrefixTest >> testHash [
 	self assert: (e2 -> p) hash equals: (e2 -> p) hash.
 	self assert: (e1 -> q) hash equals: (e1 -> q) hash.
 	self assert: (e1 -> e1 -> p) hash equals: (e1 -> e1 -> p) hash
+]
+
+{ #category : 'running' }
+MediAbstractPrefixTest >> testReduceWith [
+
+	| e1 stop p |
+	e1 := m e: #e1.
+	stop := m stop.
+	p := e1 -> stop.
+	self assert: (p reduceWith: m) identicalTo: p
 ]
