@@ -14,10 +14,8 @@ m
 Class {
 	#name : 'MediAstBuilder',
 	#superclass : 'Object',
-	#instVars : [
-		'processes',
-		'channels'
-	],
+	#traits : 'TMediNamespace',
+	#classTraits : 'TMediNamespace classTrait',
 	#category : 'MeDI-Core-Builder',
 	#package : 'MeDI-Core',
 	#tag : 'Builder'
@@ -77,12 +75,6 @@ MediAstBuilder >> duplicatedProcessDefinitionError: aSymbol [
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> e: aSymbol [
-
-	^ MediEvent channel: aSymbol
-]
-
-{ #category : 'DSL' }
 MediAstBuilder >> event: aSymbolOrArray [
 
 	aSymbolOrArray isArray ifTrue: [ aSymbolOrArray do: [ :symbol | self event: symbol ] ].
@@ -90,30 +82,11 @@ MediAstBuilder >> event: aSymbolOrArray [
 	channels add: aSymbolOrArray
 ]
 
-{ #category : 'testing' }
-MediAstBuilder >> hasChannel: aSymbol [
-
-	^ channels includes: aSymbol
-]
-
-{ #category : 'testing' }
-MediAstBuilder >> hasProcess: aSymbol [
-
-	^ processes includesKey: aSymbol
-]
-
 { #category : 'initialization' }
 MediAstBuilder >> initialize [
 
 	super initialize.
-	channels := Set new.
-	processes := Dictionary new
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> p: aSymbol [
-
-	^ MediProcessName identifier: aSymbol asSymbol
+	self initializeNamespace
 ]
 
 { #category : 'DSL' }
@@ -122,34 +95,4 @@ MediAstBuilder >> process: aSymbol def: aMediProcessOrBlock [
 	| name |
 	name := aSymbol asSymbol.
 	^ processes at: name ifPresent: [ self duplicatedProcessDefinitionError: name ] ifAbsentPut: [ aMediProcessOrBlock ]
-]
-
-{ #category : 'accessing' }
-MediAstBuilder >> processAt: aSymbol [
-
-	^ processes at: aSymbol
-]
-
-{ #category : 'signalling' }
-MediAstBuilder >> processDefinitionNameMissingError [
-
-	^ self error: 'Process name should be given as a symbol (no arguments) or a block (parametric).'
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> skip [
-
-	^ MediSkip current
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> stop [
-
-	^ MediStop current
-]
-
-{ #category : 'DSL' }
-MediAstBuilder >> tick [
-
-	^ MediTickEvent current
 ]
