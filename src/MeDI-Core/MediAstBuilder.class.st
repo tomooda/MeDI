@@ -147,3 +147,9 @@ MediAstBuilder >> stop [
 
 	^ MediStop current
 ]
+
+{ #category : 'DSL' }
+MediAstBuilder >> tick [
+
+	^ MediTickEvent current
+]
