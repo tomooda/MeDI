@@ -27,6 +27,12 @@ MediStop >> acceptsEvent: aMediEvent [
 	^ false
 ]
 
+{ #category : 'processing' }
+MediStop >> afterEvent: aMediEvent do: aBlock [
+
+	
+]
+
 { #category : 'testing' }
 MediStop >> isRedex [
 
@@ -54,7 +60,7 @@ MediStop >> needsParenthesis [
 { #category : 'printing' }
 MediStop >> printOn: aStream [
 
-	aStream nextPutAll: 'STOP'
+	aStream nextPutAll: '□'
 ]
 
 { #category : 'evaluating' }

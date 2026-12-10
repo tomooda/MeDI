@@ -42,6 +42,12 @@ MediProcess >> acceptsEvent: aMediEvent [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'processing' }
+MediProcess >> afterEvent: aMediEvent do: aBlock [
+
+	^ self subclassResponsibility
+]
+
 { #category : 'DSL' }
 MediProcess >> interleave: aMediProcess [
 
@@ -78,7 +84,7 @@ MediProcess >> needsParenthesis [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'evaluating' }
+{ #category : 'processing' }
 MediProcess >> reduceWith: aMediNamespace [
 
 	^ self subclassResponsibility

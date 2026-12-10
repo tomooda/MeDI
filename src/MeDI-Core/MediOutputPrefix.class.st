@@ -30,6 +30,12 @@ MediOutputPrefix >> = anObject [
 	^ super = anObject and: [ process = anObject process ]
 ]
 
+{ #category : 'processing' }
+MediOutputPrefix >> afterEvent: aMediEvent do: aBlock [
+
+	(aMediEvent matches: event) ifTrue: [ aBlock value: process ]
+]
+
 { #category : 'comparing' }
 MediOutputPrefix >> hash [
 

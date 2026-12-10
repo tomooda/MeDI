@@ -1,6 +1,6 @@
 Class {
 	#name : 'MediInputEvent',
-	#superclass : 'MediAbstractEvent',
+	#superclass : 'MediChannelEvent',
 	#category : 'MeDI-Core-AST',
 	#package : 'MeDI-Core',
 	#tag : 'AST'

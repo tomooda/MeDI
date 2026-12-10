@@ -18,13 +18,19 @@ MediSkip class >> current [
 { #category : 'enumerating' }
 MediSkip >> acceptableEventsDo: aBlock [
 
-	
+	aBlock value: MediTickEvent current
 ]
 
 { #category : 'testing' }
 MediSkip >> acceptsEvent: aMediEvent [
 
-	^ false
+	^ aMediEvent isTick
+]
+
+{ #category : 'processing' }
+MediSkip >> afterEvent: aMediEvent do: aBlock [
+
+	aMediEvent isTick ifTrue: [ aBlock value: MediStop current ]
 ]
 
 { #category : 'testing' }

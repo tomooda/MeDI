@@ -39,6 +39,20 @@ MediSequentialComposition >> acceptsEvent: aMediEvent [
 	^ processes first acceptsEvent: aMediEvent
 ]
 
+{ #category : 'processing' }
+MediSequentialComposition >> afterEvent: aMediEvent do: aBlock [
+
+	| process |
+	process := processes first.
+	process afterEvent: aMediEvent do: [ :post |
+			post isSkip
+				ifTrue: [ aBlock value: (self shallowCopy processes: processes allButFirst) ]
+				ifFalse: [
+						aBlock value: (self shallowCopy processes: (processes copy
+									  at: 1 put: post;
+									  yourself)) ] ]
+]
+
 { #category : 'comparing' }
 MediSequentialComposition >> hash [
 

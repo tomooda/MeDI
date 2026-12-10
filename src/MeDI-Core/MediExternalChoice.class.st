@@ -39,6 +39,18 @@ MediExternalChoice >> acceptsEvent: aMediEvent [
 	^ processes anySatisfy: [ :process | process acceptsEvent: aMediEvent ]
 ]
 
+{ #category : 'processing' }
+MediExternalChoice >> afterEvent: aMediEvent do: aBlock [
+
+	1 to: processes size do: [ :index |
+			| process |
+			process := processes at: index.
+			process afterEvent: aMediEvent do: [ :post |
+					aBlock value: (self shallowCopy processes: (processes copy
+								  at: index put: post;
+								  yourself)) ] ]
+]
+
 { #category : 'comparing' }
 MediExternalChoice >> hash [
 

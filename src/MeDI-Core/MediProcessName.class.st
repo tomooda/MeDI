@@ -45,6 +45,12 @@ MediProcessName >> acceptsEvent: aMediEvent [
 	^ false
 ]
 
+{ #category : 'processing' }
+MediProcessName >> afterEvent: aMediEvent do: aBlock [
+
+	
+]
+
 { #category : 'accessing' }
 MediProcessName >> arguments [
 

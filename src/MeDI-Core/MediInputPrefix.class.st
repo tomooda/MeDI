@@ -18,6 +18,12 @@ MediInputPrefix class >> event: aMediEvent block: aBlock [
 		  yourself
 ]
 
+{ #category : 'processing' }
+MediInputPrefix >> afterEvent: aMediEvent do: aBlock [
+
+	(aMediEvent matches: event) ifTrue: [ aBlock value: (block valueWithArguments: aMediEvent output) ]
+]
+
 { #category : 'accessing' }
 MediInputPrefix >> block [
 

@@ -1,6 +1,6 @@
 Class {
 	#name : 'MediOutputEvent',
-	#superclass : 'MediAbstractEvent',
+	#superclass : 'MediChannelEvent',
 	#instVars : [
 		'output'
 	],

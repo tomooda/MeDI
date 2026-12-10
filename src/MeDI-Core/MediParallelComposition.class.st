@@ -68,6 +68,21 @@ MediParallelComposition >> acceptsEvent: aMediEvent [
 		  ifFalse: [ (process1 acceptsEvent: aMediEvent) or: [ process2 acceptsEvent: aMediEvent ] ]
 ]
 
+{ #category : 'processing' }
+MediParallelComposition >> afterEvent: aMediEvent do: aBlock [
+
+	(channels notNil and: [ channels includes: aMediEvent channel ])
+		ifTrue: [
+				process1 afterEvent: aMediEvent do: [ :post1 |
+						process2 afterEvent: aMediEvent do: [ :post2 |
+								aBlock value: (self shallowCopy
+										 process1: post1;
+										 process2: post2) ] ] ]
+		ifFalse: [
+				process1 afterEvent: aMediEvent do: [ :post | aBlock value: (self shallowCopy process1: post) ].
+				process2 afterEvent: aMediEvent do: [ :post | aBlock value: (self shallowCopy process2: post) ] ]
+]
+
 { #category : 'accessing' }
 MediParallelComposition >> channels [
 
