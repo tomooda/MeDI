@@ -46,6 +46,15 @@ MediSequentialComposition >> hash [
 ]
 
 { #category : 'testing' }
+MediSequentialComposition >> isRedex [
+
+	^ processes size <= 1 or: [
+			  | p |
+			  p := processes first.
+			  p isRedex or: [ p isStop or: [ p isSkip ] ] ]
+]
+
+{ #category : 'testing' }
 MediSequentialComposition >> needsParenthesis [
 
 	^ true

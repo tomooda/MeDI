@@ -28,6 +28,12 @@ MediStop >> acceptsEvent: aMediEvent [
 ]
 
 { #category : 'testing' }
+MediStop >> isRedex [
+
+	^ false
+]
+
+{ #category : 'testing' }
 MediStop >> isSkipOrStop [
 
 	^ true
@@ -49,4 +55,10 @@ MediStop >> needsParenthesis [
 MediStop >> printOn: aStream [
 
 	aStream nextPutAll: 'STOP'
+]
+
+{ #category : 'evaluating' }
+MediStop >> reduceWith: aMediNamespace [
+
+	
 ]

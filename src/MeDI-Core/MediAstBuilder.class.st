@@ -29,6 +29,25 @@ MediAstBuilder class >> buildWith: aBlock [
 	^ aBlock value: self new
 ]
 
+{ #category : 'examples' }
+MediAstBuilder class >> exampleScheduler [
+
+	MediAstBuilder buildWith: [ :m |
+			| n start end program schedule |
+			n := 4.
+			m channel: { #start. #end }.
+			start := m e: #start.
+			end := m e: #end.
+			program := m p: #Program.
+			schedule := m p: #Schedule.
+			m
+				process: #Program def: [ :pid | start ~ { pid } -> (end ~ { pid }) -> (program ~ { pid }) ];
+				process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
+				process: #System
+				def: program ~ { 1 } // (program ~ { 2 }) // (program ~ { 3 }) // (program ~ { 4 }) < { #start } > (schedule ~ { 1 }).
+			m inspect ]
+]
+
 { #category : 'DSL' }
 MediAstBuilder >> channel: aSymbolOrArray [
 

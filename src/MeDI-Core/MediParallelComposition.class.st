@@ -87,9 +87,28 @@ MediParallelComposition >> hash [
 ]
 
 { #category : 'testing' }
+MediParallelComposition >> isRedex [
+
+	^ process1 isRedex or: [
+		  process2 isRedex or: [ (channels isNil or: [ channels isEmpty ]) and: [ process1 isSkipOrStop or: [ process2 isSkipOrStop ] ] ] ]
+]
+
+{ #category : 'testing' }
 MediParallelComposition >> needsParenthesis [
 
 	^ true
+]
+
+{ #category : 'printing' }
+MediParallelComposition >> printOn: aStream [
+
+	process1 printOn: aStream.
+	channels ifNil: [ aStream nextPutAll: ' // ' ] ifNotNil: [
+			aStream nextPutAll: '<{'.
+			channels do: [ :symbol | aStream nextPutAll: symbol ] separatedBy: [ aStream nextPutAll: ' . ' ] ].
+	process2 needsParenthesis ifTrue: [ aStream nextPut: $( ].
+	process2 printOn: aStream.
+	process2 needsParenthesis ifTrue: [ aStream nextPut: $) ]
 ]
 
 { #category : 'accessing' }
@@ -119,7 +138,14 @@ MediParallelComposition >> process2: anObject [
 { #category : 'evaluating' }
 MediParallelComposition >> reduceWith: aMediNamespace [
 
+	| reduced1 reduced2 |
 	(channels isNil or: [ channels isEmpty ]) ifTrue: [
 			process1 isSkipOrStop ifTrue: [ ^ process2 reduceWith: aMediNamespace ].
-			process2 isSkipOrStop ifTrue: [ ^ process1 reduceWith: aMediNamespace ] ]
+			process2 isSkipOrStop ifTrue: [ ^ process1 reduceWith: aMediNamespace ] ].
+	reduced1 := process1 reduceWith: aMediNamespace.
+	reduced2 := process2 reduceWith: aMediNamespace.
+	(reduced1 == process1 and: [ reduced2 == process2 ]) ifFalse: [
+			^ self shallowCopy
+				  process1: reduced1;
+				  process2: reduced2 ]
 ]

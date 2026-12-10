@@ -25,6 +25,12 @@ MediProcess >> >> aMediProcess [
 ]
 
 { #category : 'enumerating' }
+MediProcess >> acceptableEvents [
+
+	^ Array streamContents: [ :stream | self acceptableEventsDo: [ :event | stream nextPut: event ] ]
+]
+
+{ #category : 'enumerating' }
 MediProcess >> acceptableEventsDo: aBlock [
 
 	^ self subclassResponsibility
@@ -40,6 +46,12 @@ MediProcess >> acceptsEvent: aMediEvent [
 MediProcess >> interleave: aMediProcess [
 
 	^ MediParallelComposition interleave: self and: aMediProcess
+]
+
+{ #category : 'testing' }
+MediProcess >> isRedex [
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'testing' }
@@ -62,6 +74,12 @@ MediProcess >> isStop [
 
 { #category : 'testing' }
 MediProcess >> needsParenthesis [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'evaluating' }
+MediProcess >> reduceWith: aMediNamespace [
 
 	^ self subclassResponsibility
 ]

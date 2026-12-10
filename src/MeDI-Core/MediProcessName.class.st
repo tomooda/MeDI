@@ -76,6 +76,12 @@ MediProcessName >> identifier: aSymbol [
 ]
 
 { #category : 'testing' }
+MediProcessName >> isRedex [
+
+	^ true
+]
+
+{ #category : 'testing' }
 MediProcessName >> needsParenthesis [
 
 	^ false

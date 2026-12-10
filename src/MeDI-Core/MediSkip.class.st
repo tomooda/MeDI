@@ -28,6 +28,12 @@ MediSkip >> acceptsEvent: aMediEvent [
 ]
 
 { #category : 'testing' }
+MediSkip >> isRedex [
+
+	^ false
+]
+
+{ #category : 'testing' }
 MediSkip >> isSkip [
 
 	^ true
@@ -49,4 +55,10 @@ MediSkip >> needsParenthesis [
 MediSkip >> printOn: aStream [
 
 	aStream nextPutAll: 'SKIP'
+]
+
+{ #category : 'evaluating' }
+MediSkip >> reduceWith: aMediNamespace [
+
+	
 ]

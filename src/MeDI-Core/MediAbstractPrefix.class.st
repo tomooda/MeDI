@@ -46,7 +46,20 @@ MediAbstractPrefix >> hash [
 ]
 
 { #category : 'testing' }
+MediAbstractPrefix >> isRedex [
+
+	^ false
+]
+
+{ #category : 'testing' }
 MediAbstractPrefix >> needsParenthesis [
 
 	^ true
+]
+
+{ #category : 'evaluating' }
+MediAbstractPrefix >> reduceWith: aMediNamespace [
+	"I'm ready to enumerate events"
+
+	
 ]
