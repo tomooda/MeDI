@@ -21,6 +21,15 @@ TMediNamespace >> e: aSymbol [
 	^ MediEvent channel: aSymbol
 ]
 
+{ #category : 'converting' }
+TMediNamespace >> explorer [
+
+	| explorer |
+	explorer := MediExplorer new.
+	self shareNamespaceWith: explorer.
+	^ explorer
+]
+
 { #category : 'testing' }
 TMediNamespace >> hasChannel: aSymbol [
 
@@ -56,7 +65,7 @@ TMediNamespace >> processAt: aSymbol [
 TMediNamespace >> setChannels: anIdentitySet processes: anIdentityDictionary [
 
 	channels := anIdentitySet.
-	processes := anIdentitySet
+	processes := anIdentityDictionary
 ]
 
 { #category : 'namespace' }

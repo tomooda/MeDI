@@ -12,10 +12,54 @@ Class {
 	#tag : 'Engine'
 }
 
+{ #category : 'examples' }
+MediExplorer class >> exampleSchedulerStateDiagram: n [
+
+	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
+	| script explorer |
+	script := MediScript exampleScheduler: n.
+	explorer := MediExplorer new.
+	script shareNamespaceWith: explorer.
+	^ String streamContents: [ :stream | explorer generateMermaidStateDiagram: (explorer p: #System) on: stream ]
+]
+
 { #category : 'api' }
 MediExplorer >> addToAgenda: aMediProcess [
 
-	agenda add: aMediProcess
+	agenda add: aMediProcess.
+	done add: aMediProcess
+]
+
+{ #category : 'api' }
+MediExplorer >> generateMermaidStateDiagram: aMediProcess on: aStream [
+
+	| pid processNames getPid |
+	pid := 0.
+	processNames := Dictionary new: 1024.
+	getPid := [ :process |
+		          processNames at: process ifAbsentPut: [
+				          | label |
+				          label := 'S' , (pid := pid + 1) printString.
+				          aStream
+					          nextPutAll: label;
+					          nextPut: $:.
+				          process printOn: aStream.
+				          aStream cr.
+				          label ] ].
+	aStream
+		nextPutAll: 'stateDiagram-v2';
+		cr.
+	self startWith: (aMediProcess reduceWith: self) limit: 100 do: [ :pre :event :post |
+			| prePid postPid |
+			prePid := getPid value: pre.
+			postPid := getPid value: post.
+			aStream
+				nextPutAll: prePid;
+				nextPutAll: ' --> ';
+				nextPutAll: postPid;
+				nextPutAll: ' : '.
+			event printOn: aStream.
+			aStream cr ]
 ]
 
 { #category : 'initialization' }
@@ -40,7 +84,7 @@ MediExplorer >> startWith: aMediProcess limit: aNumber do: aBlock [
 	| count |
 	self
 		reset;
-		addToAgenda: aMediProcess.
+		addToAgenda: (aMediProcess reduceWith: self).
 	count := 0.
 	[ agenda notEmpty ] whileTrue: [
 			| process |

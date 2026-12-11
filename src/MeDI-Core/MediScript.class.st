@@ -24,7 +24,8 @@ Class {
 { #category : 'examples' }
 MediScript class >> exampleScheduler [
 
-	^ MediScript with: [ :m |
+	<script: 'self exampleScheduler inspect'>
+	^ self with: [ :m |
 			  | n start end program schedule |
 			  n := 4.
 			  m channel: { #start. #end }.
@@ -37,6 +38,24 @@ MediScript class >> exampleScheduler [
 				  process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
 				  process: #System
 				  def: program ~ { 1 } // (program ~ { 2 }) // (program ~ { 3 }) // (program ~ { 4 }) < { #start } > (schedule ~ { 1 }) ]
+]
+
+{ #category : 'examples' }
+MediScript class >> exampleScheduler: n [
+
+	<script: '(self exampleScheduler: 2) inspect'>
+	^ self with: [ :m |
+			  | start end program schedule |
+			  m channel: { #start. #end }.
+			  start := m e: #start.
+			  end := m e: #end.
+			  program := m p: #Program.
+			  schedule := m p: #Schedule.
+			  m
+				  process: #Program def: [ :pid | start ~ { pid } -> (end ~ { pid }) -> (program ~ { pid }) ];
+				  process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
+				  process: #System
+				  def: ((1 to: n) inject: m stop into: [ :concurrent :i | concurrent // (program ~ { i }) ]) < { #start } > (schedule ~ { 1 }) ]
 ]
 
 { #category : 'building' }
