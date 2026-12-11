@@ -12,7 +12,7 @@ Class {
 { #category : 'running' }
 MediProcessNameTest >> setUp [
 
-	m := MediAstBuilder new
+	m := MediScript new
 ]
 
 { #category : 'tests' }

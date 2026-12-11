@@ -12,7 +12,7 @@ Class {
 { #category : 'running' }
 MediAbstractPrefixTest >> setUp [
 
-	m := MediAstBuilder new
+	m := MediScript new
 ]
 
 { #category : 'running' }

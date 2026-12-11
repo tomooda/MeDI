@@ -12,7 +12,7 @@ Class {
 { #category : 'running' }
 MediSkipTest >> setUp [
 
-	m := MediAstBuilder new
+	m := MediScript new
 ]
 
 { #category : 'running' }

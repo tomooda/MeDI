@@ -1,5 +1,5 @@
 Class {
-	#name : 'MediAstBuilderTest',
+	#name : 'MediScriptTest',
 	#superclass : 'TestCase',
 	#traits : 'TMediNamespaceTest',
 	#classTraits : 'TMediNamespaceTest classTrait',
@@ -9,21 +9,21 @@ Class {
 }
 
 { #category : 'running' }
-MediAstBuilderTest >> setUp [
+MediScriptTest >> setUp [
 
-	fixture := MediAstBuilder new.
+	fixture := MediScript new.
 	self setUpNamespace
 ]
 
 { #category : 'tests' }
-MediAstBuilderTest >> testChannel [
+MediScriptTest >> testChannel [
 
 	fixture channel: #e.
 	self assert: (fixture hasChannel: #e)
 ]
 
 { #category : 'tests' }
-MediAstBuilderTest >> testEvent [
+MediScriptTest >> testEvent [
 
 	self deny: (fixture hasChannel: #e).
 	fixture event: #e.
@@ -31,7 +31,7 @@ MediAstBuilderTest >> testEvent [
 ]
 
 { #category : 'tests' }
-MediAstBuilderTest >> testProcessDef [
+MediScriptTest >> testProcessDef [
 
 	| stop p q |
 	stop := fixture stop.
