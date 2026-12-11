@@ -84,6 +84,12 @@ MediProcess >> needsParenthesis [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'enumerating' }
+MediProcess >> possibleTransitionsDo: aBlock [
+
+	self acceptableEventsDo: [ :event | self afterEvent: event do: [ :post | aBlock value: event value: post ] ]
+]
+
 { #category : 'processing' }
 MediProcess >> reduceWith: aMediNamespace [
 

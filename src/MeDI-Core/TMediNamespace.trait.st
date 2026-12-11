@@ -9,6 +9,12 @@ Trait {
 	#tag : 'Namespace'
 }
 
+{ #category : 'namespace' }
+TMediNamespace >> copyNamespaceTo: aMediNamespace [
+
+	aMediNamespace setChannels: channels copy processes: processes copy
+]
+
 { #category : 'DSL' }
 TMediNamespace >> e: aSymbol [
 
@@ -40,17 +46,23 @@ TMediNamespace >> p: aSymbol [
 	^ MediProcessName identifier: aSymbol asSymbol
 ]
 
-{ #category : 'accessing' }
+{ #category : 'namespace' }
 TMediNamespace >> processAt: aSymbol [
 
 	^ processes at: aSymbol
 ]
 
-{ #category : 'initialization' }
+{ #category : 'private' }
 TMediNamespace >> setChannels: anIdentitySet processes: anIdentityDictionary [
 
 	channels := anIdentitySet.
 	processes := anIdentitySet
+]
+
+{ #category : 'namespace' }
+TMediNamespace >> shareNamespaceWith: aMediNamespace [
+
+	aMediNamespace setChannels: channels processes: processes
 ]
 
 { #category : 'DSL' }

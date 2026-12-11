@@ -16,7 +16,7 @@ Class {
 { #category : 'running' }
 MediProcessTest >> setUp [
 
-	m := MediAstBuilder new.
+	m := MediScript new.
 	p1 := m p: #P4.
 	p2 := m p: #P4.
 	p3 := m p: #P4.

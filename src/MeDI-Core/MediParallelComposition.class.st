@@ -105,7 +105,10 @@ MediParallelComposition >> hash [
 MediParallelComposition >> isRedex [
 
 	^ process1 isRedex or: [
-		  process2 isRedex or: [ (channels isNil or: [ channels isEmpty ]) and: [ process1 isSkipOrStop or: [ process2 isSkipOrStop ] ] ] ]
+			  process2 isRedex or: [
+					  (channels isNil or: [ channels isEmpty ])
+						  ifTrue: [ process1 isSkipOrStop or: [ process2 isSkipOrStop ] ]
+						  ifFalse: [ process1 isSkipOrStop and: [ process2 isSkipOrStop ] ] ] ]
 ]
 
 { #category : 'testing' }
@@ -154,9 +157,15 @@ MediParallelComposition >> process2: anObject [
 MediParallelComposition >> reduceWith: aMediNamespace [
 
 	| reduced1 reduced2 |
-	(channels isNil or: [ channels isEmpty ]) ifTrue: [
-			process1 isSkipOrStop ifTrue: [ ^ process2 reduceWith: aMediNamespace ].
-			process2 isSkipOrStop ifTrue: [ ^ process1 reduceWith: aMediNamespace ] ].
+	(channels isNil or: [ channels isEmpty ])
+		ifTrue: [
+				process1 isSkipOrStop ifTrue: [ ^ process2 reduceWith: aMediNamespace ].
+				process2 isSkipOrStop ifTrue: [ ^ process1 reduceWith: aMediNamespace ] ]
+		ifFalse: [
+				(process1 isSkipOrStop and: [ process2 isSkipOrStop ]) ifTrue: [
+						process1 isSkip ifTrue: [ ^ process2 reduceWith: aMediNamespace ].
+						process2 isSkip ifTrue: [ ^ process1 reduceWith: aMediNamespace ].
+						^ aMediNamespace stop ] ].
 	reduced1 := process1 reduceWith: aMediNamespace.
 	reduced2 := process2 reduceWith: aMediNamespace.
 	(reduced1 == process1 and: [ reduced2 == process2 ]) ifFalse: [

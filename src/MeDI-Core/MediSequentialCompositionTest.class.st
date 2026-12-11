@@ -12,7 +12,7 @@ Class {
 { #category : 'running' }
 MediSequentialCompositionTest >> setUp [
 
-	m := MediAstBuilder new
+	m := MediScript new
 ]
 
 { #category : 'tests' }

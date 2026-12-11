@@ -45,10 +45,7 @@ MediExternalChoice >> afterEvent: aMediEvent do: aBlock [
 	1 to: processes size do: [ :index |
 			| process |
 			process := processes at: index.
-			process afterEvent: aMediEvent do: [ :post |
-					aBlock value: (self shallowCopy processes: (processes copy
-								  at: index put: post;
-								  yourself)) ] ]
+			process afterEvent: aMediEvent do: [ :post | aBlock value: post ] ]
 ]
 
 { #category : 'comparing' }

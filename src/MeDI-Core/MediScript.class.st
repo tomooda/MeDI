@@ -12,7 +12,7 @@ m
 ```
 "
 Class {
-	#name : 'MediAstBuilder',
+	#name : 'MediScript',
 	#superclass : 'Object',
 	#traits : 'TMediNamespace',
 	#classTraits : 'TMediNamespace classTrait',
@@ -21,33 +21,35 @@ Class {
 	#tag : 'Builder'
 }
 
-{ #category : 'building' }
-MediAstBuilder class >> buildWith: aBlock [
+{ #category : 'examples' }
+MediScript class >> exampleScheduler [
 
-	^ aBlock value: self new
+	^ MediScript with: [ :m |
+			  | n start end program schedule |
+			  n := 4.
+			  m channel: { #start. #end }.
+			  start := m e: #start.
+			  end := m e: #end.
+			  program := m p: #Program.
+			  schedule := m p: #Schedule.
+			  m
+				  process: #Program def: [ :pid | start ~ { pid } -> (end ~ { pid }) -> (program ~ { pid }) ];
+				  process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
+				  process: #System
+				  def: program ~ { 1 } // (program ~ { 2 }) // (program ~ { 3 }) // (program ~ { 4 }) < { #start } > (schedule ~ { 1 }) ]
 ]
 
-{ #category : 'examples' }
-MediAstBuilder class >> exampleScheduler [
+{ #category : 'building' }
+MediScript class >> with: aBlock [
 
-	MediAstBuilder buildWith: [ :m |
-			| n start end program schedule |
-			n := 4.
-			m channel: { #start. #end }.
-			start := m e: #start.
-			end := m e: #end.
-			program := m p: #Program.
-			schedule := m p: #Schedule.
-			m
-				process: #Program def: [ :pid | start ~ { pid } -> (end ~ { pid }) -> (program ~ { pid }) ];
-				process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
-				process: #System
-				def: program ~ { 1 } // (program ~ { 2 }) // (program ~ { 3 }) // (program ~ { 4 }) < { #start } > (schedule ~ { 1 }).
-			m inspect ]
+	| script |
+	script := self new.
+	aBlock value: script.
+	^ script
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> channel: aSymbolOrArray [
+MediScript >> channel: aSymbolOrArray [
 
 	aSymbolOrArray isArray ifTrue: [
 			aSymbolOrArray do: [ :symbol | self channel: symbol ].
@@ -57,25 +59,25 @@ MediAstBuilder >> channel: aSymbolOrArray [
 ]
 
 { #category : 'signalling' }
-MediAstBuilder >> duplicatedChannelDeclarationError: aSymbol [
+MediScript >> duplicatedChannelDeclarationError: aSymbol [
 
 	^ self error: 'Channel name ' , aSymbol storeString , ' is already declared.'
 ]
 
 { #category : 'signalling' }
-MediAstBuilder >> duplicatedEventDeclarationError: aSymbol [
+MediScript >> duplicatedEventDeclarationError: aSymbol [
 
 	^ self error: 'Event name ' , aSymbol storeString , ' is already declared.'
 ]
 
 { #category : 'signalling' }
-MediAstBuilder >> duplicatedProcessDefinitionError: aSymbol [
+MediScript >> duplicatedProcessDefinitionError: aSymbol [
 
 	^ self error: 'Process name ' , aSymbol storeString , ' is already defined.'
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> event: aSymbolOrArray [
+MediScript >> event: aSymbolOrArray [
 
 	aSymbolOrArray isArray ifTrue: [ aSymbolOrArray do: [ :symbol | self event: symbol ] ].
 	(channels includes: aSymbolOrArray) ifTrue: [ ^ self duplicatedEventDeclarationError: aSymbolOrArray ].
@@ -83,14 +85,14 @@ MediAstBuilder >> event: aSymbolOrArray [
 ]
 
 { #category : 'initialization' }
-MediAstBuilder >> initialize [
+MediScript >> initialize [
 
 	super initialize.
 	self initializeNamespace
 ]
 
 { #category : 'DSL' }
-MediAstBuilder >> process: aSymbol def: aMediProcessOrBlock [
+MediScript >> process: aSymbol def: aMediProcessOrBlock [
 
 	| name |
 	name := aSymbol asSymbol.

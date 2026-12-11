@@ -13,7 +13,7 @@ Class {
 { #category : 'running' }
 MediEventTest >> setUp [
 
-	m := MediAstBuilder new.
+	m := MediScript new.
 	e := m e: #e
 ]
 

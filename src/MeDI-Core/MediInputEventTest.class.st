@@ -13,7 +13,7 @@ Class {
 { #category : 'running' }
 MediInputEventTest >> setUp [
 
-	m := MediAstBuilder new.
+	m := MediScript new.
 	e := ((m e: #e) ? [ :x | x + 1 ]) event
 ]
 

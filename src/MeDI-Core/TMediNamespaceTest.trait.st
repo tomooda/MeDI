@@ -34,7 +34,7 @@ TMediNamespaceTest >> testHasChannel [
 
 	self deny: (fixture hasChannel: #e1).
 	self deny: (fixture hasChannel: #e2).
-	fixture event: #e1.
+	channels add: #e1.
 	self assert: (fixture hasChannel: #e1).
 	self deny: (fixture hasChannel: #e2)
 ]
@@ -44,7 +44,7 @@ TMediNamespaceTest >> testHasProcess [
 
 	self deny: (fixture hasProcess: #Q).
 	self deny: (fixture hasProcess: #R).
-	fixture process: #Q def: (fixture p: #P).
+	processes at: #Q put: (fixture p: #P).
 	self assert: (fixture hasProcess: #Q).
 	self deny: (fixture hasProcess: #R)
 ]
@@ -64,11 +64,7 @@ TMediNamespaceTest >> testP [
 { #category : 'tests' }
 TMediNamespaceTest >> testProcessAt [
 
-	| p qx q1 |
-	p := fixture p: #P.
-	fixture process: #Q def: [ :x | p ].
-	qx := fixture processAt: #Q.
-	q1 := qx value: 1.
-	self assert: q1 equals: p.
+	processes at: #Q put: fixture stop.
+	self assert: (fixture processAt: #Q) equals: fixture stop.
 	self should: [ fixture processAt: #Quuux ] raise: KeyNotFound
 ]
