@@ -20,7 +20,7 @@ MediExplorer class >> exampleSchedulerStateDiagram: n [
 	script := MediScript exampleScheduler: n.
 	explorer := MediExplorer new.
 	script shareNamespaceWith: explorer.
-	^ String streamContents: [ :stream | explorer generateMermaidStateDiagram: (explorer p: #System) on: stream ]
+	^ explorer generateMermaidStateDiagram: (explorer p: #System)
 ]
 
 { #category : 'api' }
@@ -28,6 +28,12 @@ MediExplorer >> addToAgenda: aMediProcess [
 
 	agenda add: aMediProcess.
 	done add: aMediProcess
+]
+
+{ #category : 'api' }
+MediExplorer >> generateMermaidStateDiagram: aMediProcess [
+
+	^ String streamContents: [ :stream | self generateMermaidStateDiagram: aMediProcess on: stream ]
 ]
 
 { #category : 'api' }
