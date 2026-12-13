@@ -51,7 +51,7 @@ explorer startWith: (script p: #Server) limit: 100 do: [ :before :event :after |
 		cr ].
 ```
 
-The same process in CSP_M notation is:
+The MeDI definition above is intended to describe the same behavior as the following CSP_M expression:
 
 ```csp
 channel request, reply : Int
