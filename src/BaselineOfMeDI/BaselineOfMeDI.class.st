@@ -13,5 +13,5 @@ BaselineOfMeDI >> baseline: spec [
 			spec
 				package: 'MeDI-Core';
 				package: 'MeDI-Tests' with: [ spec requires: #( 'MeDI-Core' ) ];
-				group: 'default' with: #( 'MeDI-Core' 'MeDI-Core' ) ]
+				group: 'default' with: #( 'MeDI-Core' 'MeDI-Tests' ) ]
 ]
