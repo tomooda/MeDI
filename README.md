@@ -2,7 +2,7 @@
 
 ![MeDI logo](images/MeDI-logo-240x240.png)
 
-MeDI is a tiny process algebra library for [Pharo](https://pharo.org/). It provides a parserless DSL for describing communicating processes, composing them, and exploring their possible state transitions.
+MeDI (Message Design and Inspection) is a tiny process algebra library for [Pharo](https://pharo.org/). It provides a parserless DSL for describing communicating processes, composing them, and exploring their possible state transitions.
 
 ## Features
 
