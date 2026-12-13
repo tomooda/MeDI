@@ -59,7 +59,7 @@ channel request, reply : Int
 Server = request?received -> reply!(received + 1) -> STOP
 ```
 
-## The DSL
+## DSL
 
 MeDI represents a CSP-style process with ordinary Pharo objects and messages; it does not parse CSP source text. A model is written as ordinary Pharo expressions inside the block passed to `MediScript`. The block argument, `m`, provides methods for declaring channels and processes and for constructing events and process expressions.
 
