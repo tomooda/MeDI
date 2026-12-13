@@ -8,9 +8,8 @@ Class {
 		'p3',
 		'p4'
 	],
-	#category : 'MeDI-Core-Tests',
-	#package : 'MeDI-Core',
-	#tag : 'Tests'
+	#category : 'MeDI-Tests',
+	#package : 'MeDI-Tests'
 }
 
 { #category : 'running' }

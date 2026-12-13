@@ -8,9 +8,8 @@ Class {
 		'skip',
 		'tick'
 	],
-	#category : 'MeDI-Core-Tests',
-	#package : 'MeDI-Core',
-	#tag : 'Tests'
+	#category : 'MeDI-Tests',
+	#package : 'MeDI-Tests'
 }
 
 { #category : 'initialization' }

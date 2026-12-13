@@ -3,9 +3,8 @@ Class {
 	#superclass : 'TestCase',
 	#traits : 'TMediNamespaceTest',
 	#classTraits : 'TMediNamespaceTest classTrait',
-	#category : 'MeDI-Core-Tests',
-	#package : 'MeDI-Core',
-	#tag : 'Tests'
+	#category : 'MeDI-Tests',
+	#package : 'MeDI-Tests'
 }
 
 { #category : 'running' }
