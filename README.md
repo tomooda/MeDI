@@ -1,8 +1,8 @@
 # MeDI
 
-![MeDI logo](images/MeDI-logo-960x960.png)
+![MeDI logo](images/MeDI-logo-240x240.png)
 
-MeDI is a tiny process algebra library for [Pharo](https://pharo.org/). It provides a parserless DSL for describing communicating processes, composing them, and exploring their possible state transitions.
+MeDI (Messaging Design and Inspection) is a tiny process algebra library for [Pharo](https://pharo.org/). It provides a parserless DSL for describing communicating processes, composing them, and exploring their possible state transitions.
 
 ## Features
 
@@ -35,13 +35,13 @@ script := MediScript with: [ :m |
 	m channel: { #request. #reply }.
 	request := m e: #request.
 	reply := m e: #reply.
-	m process: #Server def: [ :value |
+	m process: #Server def:
 		request ? [ :received |
-			reply ! { received } -> m stop ] ].
+			reply ! { received + 1 } -> m stop ].
 ].
 
 explorer := script explorer.
-explorer startWith: ((script p: #Server) ~ { 42 }) limit: 100 do: [ :before :event :after |
+explorer startWith: (script p: #Server) limit: 100 do: [ :before :event :after |
 	Transcript
 		show: before printString;
 		show: ' -- ';
@@ -51,18 +51,59 @@ explorer startWith: ((script p: #Server) ~ { 42 }) limit: 100 do: [ :before :eve
 		cr ].
 ```
 
-The DSL uses ordinary Pharo messages. `->` prefixes a process with an event, `?` describes an input prefix, and `!` describes an output. `;` sequences processes, `|` forms an external choice, and `//` interleaves processes. Use `< { #channel } >` to synchronize parallel processes on a channel. The namespace DSL also provides `m stop`, `m skip`, and `m tick`.
+The same process in CSP_M notation is:
 
-For example, a process that outputs a value and then stops can be written as:
+```csp
+channel request, reply : Int
+
+Server = request?received -> reply!(received + 1) -> STOP
+```
+
+## The DSL
+
+MeDI represents a CSP-style process with ordinary Pharo objects and messages; it does not parse CSP source text. A model is written as ordinary Pharo expressions inside the block passed to `MediScript`. The block argument, `m`, provides methods for declaring channels and processes and for constructing events and process expressions.
+
+For example, this CSP_M process waits for either a request or a quit event. A request receives an integer, replies with the integer plus one, and stops:
+
+```csp
+channel request, reply : Int
+channel quit
+
+Server = request?n -> reply!(n + 1) -> STOP [] quit -> STOP
+```
+
+This can be defined with `MediScript` as follows:
 
 ```smalltalk
 MediScript with: [ :m |
-	| done |
-	m channel: #done.
-	done := m e: #done.
-	m process: #Worker def: (done ! { 1 } -> m stop).
+	| request reply quit |
+	m channel: { #request. #reply. #quit }.
+	request := m e: #request.
+	reply := m e: #reply.
+	quit := m e: #quit.
+	m process: #Server def:
+		((request ? [ :n | reply ! { n + 1 } -> m stop ]) |
+		 (quit -> m stop)).
 ]
 ```
+
+The operators below build process objects directly. Declare a channel on the script, then use `m e:` to create an event on that channel.
+
+| CSP_M expression | MeDI expression |
+| --- | --- |
+| `STOP` | `m stop` |
+| `SKIP` | `m skip` |
+| `a -> P` | `(m e: #a) -> P` |
+| `c?x -> P` | `(m e: #c) ? [ :x \| P ]` |
+| `c!v -> P` | `(m e: #c) ! { v } -> P` |
+| `P [] Q` (external choice) | `P \| Q` |
+| `P ; Q` (sequential composition) | `P >> Q` |
+| `P \|\|\| Q` (interleaving) | `P // Q` |
+| `P [\|{\|channels\|}\|] Q` (parallel composition) | `P <{#channel}> Q` |
+
+In the DSL, `?` and `!` are Pharo binary messages on an event, while `|`, `>>`, and `//` are messages on process objects. Parentheses make the intended grouping explicit. MeDI also supports channel synchronization with `P < { #channel } > Q`.
+
+The input field is a bit tricky. The block closure after the `?` mark should contain a process instead of the prefix operator `->`.
 
 See `MediScript class>>exampleScheduler` and `exampleScheduler:` in `src/MeDI-Core/MediScript.class.st` for a larger model. `MediExplorer class>>exampleSchedulerStateDiagram:` demonstrates generating a Mermaid state diagram.
 
