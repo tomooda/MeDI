@@ -26,68 +26,70 @@ To install through Iceberg's interface, clone `tomooda/MeDI` from GitHub, then l
 
 ## Quick start
 
-Build a small process script and explore its transitions:
+The scheduler model runs `n` programs concurrently. Each program emits `start(pid)`, then `end(pid)`, and repeats. The scheduler synchronizes on `start` events and grants turns to program IDs in round-robin order.
 
 ```smalltalk
-| script explorer |
+| n script explorer |
+n := 2.
 script := MediScript with: [ :m |
-	| request reply |
-	m channel: { #request. #reply }.
-	request := m e: #request.
-	reply := m e: #reply.
-	m process: #Server def:
-		request ? [ :received |
-			reply ! { received + 1 } -> m stop ].
+	| start end program schedule |
+	m channel: { #start. #end }.
+	start := m e: #start.
+	end := m e: #end.
+	program := m p: #Program.
+	schedule := m p: #Schedule.
+	m
+		process: #Program def: [ :pid | start ~ { pid } -> (end ~ { pid }) -> (program ~ { pid }) ];
+		process: #Schedule def: [ :pid | start ~ { pid } -> (schedule ~ { (pid \\ n + 1) }) ];
+		process: #System
+		def: ((1 to: n) inject: m stop into: [ :concurrent :i | concurrent // (program ~ { i }) ]) < { #start } > (schedule ~ { 1 })
 ].
 
 explorer := script explorer.
-explorer startWith: (script p: #Server) limit: 100 do: [ :before :event :after |
-	Transcript
-		show: before printString;
-		show: ' -- ';
-		show: event printString;
-		show: ' --> ';
-		show: after printString;
-		cr ].
+explorer generateMermaidStateDiagram: (script p: #System).
 ```
 
 The MeDI definition above is intended to describe the same behavior as the following CSP_M expression:
 
 ```csp
-channel request, reply : Int
+channel start, end : Int
 
-Server = request?received -> reply!(received + 1) -> STOP
+Program(pid) = start!pid -> end!pid -> Program(pid)
+Schedule(pid, n) = start!pid -> Schedule((pid % n) + 1, n)
+System(n) = (||| i : {1..n} @ Program(i)) [| {|start|} |] Schedule(1, n)
+```
+
+For example, the explorer generates the following state diagram. Each state is labeled with its process expression, and each transition is labeled with the event that occurs:
+
+```mermaid
+stateDiagram-v2
+S1:start.1 -> (end.1 -> #Program(1)) // (start.2 -> (end.2 -> #Program(2)))<{start(start.1 -> #Schedule(2))
+S2:end.1 -> #Program(1) // (start.2 -> (end.2 -> #Program(2)))<{start(start.2 -> #Schedule(1))
+S1 --> S2 : start.1
+S3:start.1 -> (end.1 -> #Program(1)) // (start.2 -> (end.2 -> #Program(2)))<{start(start.2 -> #Schedule(1))
+S2 --> S3 : end.1
+S4:end.1 -> #Program(1) // (end.2 -> #Program(2))<{start(start.1 -> #Schedule(2))
+S2 --> S4 : start.2
+S5:start.1 -> (end.1 -> #Program(1)) // (end.2 -> #Program(2))<{start(start.1 -> #Schedule(2))
+S3 --> S5 : start.2
+S4 --> S5 : end.1
+S6:end.1 -> #Program(1) // (start.2 -> (end.2 -> #Program(2)))<{start(start.1 -> #Schedule(2))
+S4 --> S6 : end.2
+S7:end.1 -> #Program(1) // (end.2 -> #Program(2))<{start(start.2 -> #Schedule(1))
+S5 --> S7 : start.1
+S5 --> S1 : end.2
+S6 --> S1 : end.1
+S8:start.1 -> (end.1 -> #Program(1)) // (end.2 -> #Program(2))<{start(start.2 -> #Schedule(1))
+S7 --> S8 : end.1
+S7 --> S2 : end.2
+S8 --> S3 : end.2
 ```
 
 ## DSL
 
 MeDI represents a CSP-style process with ordinary Pharo objects and messages; it does not parse CSP source text. A model is written as ordinary Pharo expressions inside the block passed to `MediScript`. The block argument, `m`, provides methods for declaring channels and processes and for constructing events and process expressions.
 
-For example, this CSP_M process waits for either a request or a quit event. A request receives an integer, replies with the integer plus one, and stops:
-
-```csp
-channel request, reply : Int
-channel quit
-
-Server = request?n -> reply!(n + 1) -> STOP [] quit -> STOP
-```
-
-This can be defined with `MediScript` as follows:
-
-```smalltalk
-MediScript with: [ :m |
-	| request reply quit |
-	m channel: { #request. #reply. #quit }.
-	request := m e: #request.
-	reply := m e: #reply.
-	quit := m e: #quit.
-	m process: #Server def:
-		((request ? [ :n | reply ! { n + 1 } -> m stop ]) |
-		 (quit -> m stop)).
-]
-```
-
-The operators below build process objects directly. Declare a channel on the script, then use `m e:` to create an event on that channel.
+The operators below build process objects directly. Declare channels on the script, then use `m e:` to create events on those channels.
 
 | CSP_M expression | MeDI expression |
 | --- | --- |
@@ -103,7 +105,7 @@ The operators below build process objects directly. Declare a channel on the scr
 
 In the DSL, `?` and `!` are Pharo binary messages on an event, while `|`, `>>`, and `//` are messages on process objects. Parentheses make the intended grouping explicit. MeDI also supports channel synchronization with `P < { #channel } > Q`.
 
-The input field is a bit tricky. The block closure after the `?` mark should contain a process instead of the prefix operator `->`.
+An event prefix such as `start ~ { pid } -> P` uses an event carrying a field value. In the scheduler, `//` interleaves the program instances, while `< { #start } >` requires each `start` event to synchronize with the scheduler process. The `?` operator is for input prefixes: it takes a block whose argument receives the input value and whose result is the continuation process.
 
 See `MediScript class>>exampleScheduler` and `exampleScheduler:` in `src/MeDI-Core/MediScript.class.st` for a larger model. `MediExplorer class>>exampleSchedulerStateDiagram:` demonstrates generating a Mermaid state diagram.
 
