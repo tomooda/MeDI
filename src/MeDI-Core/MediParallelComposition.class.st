@@ -49,21 +49,27 @@ MediParallelComposition >> acceptableEventsDo: aBlock [
 
 	(channels isNil or: [ channels isEmpty ])
 		ifTrue: [
-				process1 acceptableEventsDo: aBlock.
-				process2 acceptableEventsDo: aBlock ]
+				| hasTick |
+				hasTick := false.
+				process1 acceptableEventsDo: [ :event |
+						event isTick
+							ifTrue: [ hasTick := true ]
+							ifFalse: [ aBlock value: event ] ].
+				process2 acceptableEventsDo: [ :event | (event isTick not or: [ hasTick ]) ifTrue: [ aBlock value: event ] ] ]
 		ifFalse: [
 				process1 acceptableEventsDo: [ :event |
-						(channels includes: event channel)
+						((channels includes: event channel) or: [ event isTick ])
 							ifTrue: [ (process2 acceptsEvent: event) ifTrue: [ aBlock value: event ] ]
 							ifFalse: [ aBlock value: event ] ].
 
-				process2 acceptableEventsDo: [ :event | (channels includes: event channel) ifFalse: [ aBlock value: event ] ] ]
+				process2 acceptableEventsDo: [ :event |
+					((channels includes: event channel) or: [ event isTick ]) ifFalse: [ aBlock value: event ] ] ]
 ]
 
 { #category : 'testing' }
 MediParallelComposition >> acceptsEvent: aMediEvent [
 
-	^ (channels notNil and: [ channels includes: aMediEvent channel ])
+	^ ((channels notNil and: [ channels includes: aMediEvent channel ]) or: [ aMediEvent isTick ])
 		  ifTrue: [ (process1 acceptsEvent: aMediEvent) and: [ process2 acceptsEvent: aMediEvent ] ]
 		  ifFalse: [ (process1 acceptsEvent: aMediEvent) or: [ process2 acceptsEvent: aMediEvent ] ]
 ]
@@ -71,7 +77,7 @@ MediParallelComposition >> acceptsEvent: aMediEvent [
 { #category : 'processing' }
 MediParallelComposition >> afterEvent: aMediEvent do: aBlock [
 
-	(channels notNil and: [ channels includes: aMediEvent channel ])
+	(aMediEvent isTick or: [ aMediEvent isChannel and: [ channels notNil and: [ channels includes: aMediEvent channel ] ] ])
 		ifTrue: [
 				process1 afterEvent: aMediEvent do: [ :post1 |
 						process2 afterEvent: aMediEvent do: [ :post2 |

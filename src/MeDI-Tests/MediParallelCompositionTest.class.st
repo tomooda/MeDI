@@ -90,7 +90,10 @@ MediParallelCompositionTest >> testAfterEventDo_parallel [
 			(e1 -> e2 -> p // (e3 -> q)) } asSet.
 	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: m tau) equals: { (e1 -> p // (e2 -> e3 -> q)) } asSet.
 	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: e1) equals: {  } asSet.
-	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: e2) equals: { (m tau -> e1 -> p // (e3 -> q)) } asSet
+	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: e2) equals: { (m tau -> e1 -> p // (e3 -> q)) } asSet.
+	self assert: (posts value: m skip // (e1 -> p) value: m tick) equals: {  } asSet.
+	self assert: (posts value: e1 -> p // m skip value: m tick) equals: {  } asSet.
+	self assert: (posts value: m skip // m skip value: m tick) equals: { (m stop // m stop) } asSet
 ]
 
 { #category : 'tests' }
@@ -113,7 +116,10 @@ MediParallelCompositionTest >> testAfterEventDo_sync [
 			(e1 -> e2 -> p < { #e4 } > (e3 -> q)) } asSet.
 	self
 		assert: (posts value: m tau -> e1 -> p < { #e1 } > (e2 -> e3 -> q) value: e2)
-		equals: { (m tau -> e1 -> p < { #e1 } > (e3 -> q)) } asSet
+		equals: { (m tau -> e1 -> p < { #e1 } > (e3 -> q)) } asSet.
+	self assert: (posts value: m skip < { #e2 } > (e1 -> p) value: m tick) equals: {  } asSet.
+	self assert: (posts value: e1 -> p < { #e2 } > m skip value: m tick) equals: {  } asSet.
+	self assert: (posts value: m skip < { #e1 } > m skip value: m tick) equals: { (m stop < { #e1 } > m stop) } asSet
 ]
 
 { #category : 'tests' }

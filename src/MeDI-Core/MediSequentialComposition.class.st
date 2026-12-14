@@ -39,7 +39,7 @@ MediSequentialComposition >> acceptableEventsDo: aBlock [
 { #category : 'testing' }
 MediSequentialComposition >> acceptsEvent: aMediEvent [
 
-	^ (processes first acceptsEvent: aMediEvent) or: [ aMediEvent isTau and: [ processes first acceptsEvent: MediTickEvent current ] ]
+	^ processes first acceptsEvent: aMediEvent
 ]
 
 { #category : 'processing' }
@@ -49,7 +49,7 @@ MediSequentialComposition >> afterEvent: aMediEvent do: aBlock [
 	process := processes first.
 	process isSkip
 		ifTrue: [
-				aMediEvent isTau ifTrue: [
+				aMediEvent isTick ifTrue: [
 						processes size = 2
 							ifTrue: [ aBlock value: processes second ]
 							ifFalse: [ aBlock value: (self shallowCopy processes: processes allButFirst) ] ] ]
