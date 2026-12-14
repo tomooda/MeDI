@@ -15,17 +15,18 @@ MediSequentialCompositionTest >> setUp [
 ]
 
 { #category : 'tests' }
-MediSequentialCompositionTest >> testAcceptableEventsDo [
+MediSequentialCompositionTest >> testAcceptableEvents [
 
-	| e1 e2 p e3 e4 q events |
+	| e1 e2 p e3 e4 q |
 	e1 := m e: #e1.
 	e2 := m e: #e2.
 	p := m p: #P.
 	e3 := m e: #e3.
 	e4 := m e: #e4.
 	q := m e: #Q.
-	events := Array streamContents: [ :stream | e1 -> e2 -> p >> (e3 -> e4 -> q) acceptableEventsDo: [ :e | stream nextPut: e ] ].
-	self assert: events equals: { e1 }
+	self assert: (e1 -> e2 -> p >> (e3 -> e4 -> q)) acceptableEvents equals: { e1 }.
+	self assert: (m skip >> p) acceptableEvents equals: { m tick }.
+	self assert: (m stop >> p) acceptableEvents equals: {  }
 ]
 
 { #category : 'tests' }
@@ -39,6 +40,23 @@ MediSequentialCompositionTest >> testAcceptsEvent [
 	self assert: (e1 -> stop >> (e2 -> stop) acceptsEvent: e1).
 	self deny: (e1 -> stop >> (e2 -> stop) acceptsEvent: e2).
 	self deny: (e1 -> stop >> (e2 -> stop) acceptsEvent: e3)
+]
+
+{ #category : 'tests' }
+MediSequentialCompositionTest >> testAfterEventDo [
+
+	| e1 e2 p e3 e4 q posts |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	p := m p: #P.
+	e3 := m e: #e3.
+	e4 := m e: #e4.
+	q := m e: #Q.
+	posts := [ :process :event |
+	         Array streamContents: [ :stream | process afterEvent: event do: [ :pre :e :post | stream nextPut: post ] ] ].
+	self assert: (posts value: e1 -> e2 -> p >> (e3 -> e4 -> q) value: e1) equals: { (e2 -> p >> (e3 -> e4 -> q)) }.
+	self assert: (posts value: m skip >> p value: m tick) equals: { p }.
+	self assert: (posts value: m stop >> p value: m tick) equals: {  }
 ]
 
 { #category : 'tests' }
@@ -73,6 +91,5 @@ MediSequentialCompositionTest >> testReduceWith [
 	skip := m skip.
 	stop := m stop.
 	self assert: ((p := e1 -> skip >> (e2 -> skip)) reduceWith: m) identicalTo: p.
-	self assert: (stop >> (e2 -> skip) reduceWith: m) identicalTo: stop.
-	self assert: (skip >> (p := e2 -> skip) reduceWith: m) identicalTo: p
+	self assert: (stop >> (e2 -> skip) reduceWith: m) identicalTo: stop
 ]

@@ -45,10 +45,13 @@ MediSequentialComposition >> afterEvent: aMediEvent do: aBlock [
 	| process |
 	process := processes first.
 	process afterEvent: aMediEvent do: [ :post |
-			post isSkip
-				ifTrue: [ aBlock value: (self shallowCopy processes: processes allButFirst) ]
+			process isSkip
+				ifTrue: [
+						processes size = 2
+							ifTrue: [ aBlock value: self value: aMediEvent value: processes last ]
+							ifFalse: [ aBlock value: self value: aMediEvent value: (self shallowCopy processes: processes allButFirst) ] ]
 				ifFalse: [
-						aBlock value: (self shallowCopy processes: (processes copy
+						aBlock value: self value: aMediEvent value: (self shallowCopy processes: (processes copy
 									  at: 1 put: post;
 									  yourself)) ] ]
 ]
@@ -65,7 +68,7 @@ MediSequentialComposition >> isRedex [
 	^ processes size <= 1 or: [
 			  | p |
 			  p := processes first.
-			  p isRedex or: [ p isStop or: [ p isSkip ] ] ]
+			  p isRedex or: [ p isStop ] ]
 ]
 
 { #category : 'testing' }
@@ -104,6 +107,10 @@ MediSequentialComposition >> reduceWith: aMediNamespace [
 	processes size = 0 ifTrue: [ ^ aMediNamespace stop ].
 	processes size = 1 ifTrue: [ ^ processes first reduceWith: aMediNamespace ].
 	p := processes first.
-	p isStop ifTrue: [ ^ p ].
-	p isSkip ifTrue: [ ^ (self shallowCopy processes: processes copyWithoutFirst) reduceWith: aMediNamespace ]
+	p isRedex ifTrue: [ p := p reduceWith: aMediNamespace ].
+	p isStop ifTrue: [ ^ aMediNamespace stop ].
+	p == processes first ifFalse: [
+			^ self shallowCopy processes: (processes copy
+					   at: 1 put: p;
+					   yourself) ]
 ]
