@@ -56,7 +56,7 @@ n = 2
 channel start, end : Int
 
 Program(pid) = start!pid -> end!pid -> Program(pid)
-Schedule(pid) = start!pid -> Schedule((pid % n) + 1)
+Schedule(pid) = start!pid -> Schedule(pid % n + 1)
 System = (||| i : {1..n} @ Program(i)) [| {|start|} |] Schedule(1)
 ```
 
