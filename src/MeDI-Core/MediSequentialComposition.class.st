@@ -48,10 +48,10 @@ MediSequentialComposition >> afterEvent: aMediEvent do: aBlock [
 			process isSkip
 				ifTrue: [
 						processes size = 2
-							ifTrue: [ aBlock value: self value: aMediEvent value: processes last ]
-							ifFalse: [ aBlock value: self value: aMediEvent value: (self shallowCopy processes: processes allButFirst) ] ]
+							ifTrue: [ aBlock value: processes last ]
+							ifFalse: [ aBlock value: (self shallowCopy processes: processes allButFirst) ] ]
 				ifFalse: [
-						aBlock value: self value: aMediEvent value: (self shallowCopy processes: (processes copy
+						aBlock value: (self shallowCopy processes: (processes copy
 									  at: 1 put: post;
 									  yourself)) ] ]
 ]
