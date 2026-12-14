@@ -60,7 +60,7 @@ MediStop >> needsParenthesis [
 { #category : 'printing' }
 MediStop >> printOn: aStream [
 
-	aStream nextPutAll: '□'
+	aStream nextPutAll: 'STOP'
 ]
 
 { #category : 'evaluating' }
