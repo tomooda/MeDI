@@ -100,9 +100,7 @@ MediExplorer >> startWith: aMediProcess limit: aNumber do: aBlock [
 					process afterEvent: event do: [ :redex |
 							| post |
 							post := redex reduceWith: self.
-							(event isTick and: [ post isStop not ])
-								ifTrue: [ aBlock value: process value: self tau value: post ]
-								ifFalse: [ aBlock value: process value: event value: post ].
+							aBlock value: process value: event value: post.
 							(done includes: post) ifFalse: [
 									done add: post.
 									agenda addLast: post ] ] ] ]

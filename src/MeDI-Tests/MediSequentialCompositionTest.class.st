@@ -25,7 +25,7 @@ MediSequentialCompositionTest >> testAcceptableEvents [
 	e4 := m e: #e4.
 	q := m e: #Q.
 	self assert: (e1 -> e2 -> p >> (e3 -> e4 -> q)) acceptableEvents equals: { e1 }.
-	self assert: (m skip >> p) acceptableEvents equals: { m tick }.
+	self assert: (m skip >> p) acceptableEvents equals: { m tau }.
 	self assert: (m stop >> p) acceptableEvents equals: {  }
 ]
 
@@ -54,7 +54,7 @@ MediSequentialCompositionTest >> testAfterEventDo [
 	q := m e: #Q.
 	posts := [ :process :event | Array streamContents: [ :stream | process afterEvent: event do: [ :post | stream nextPut: post ] ] ].
 	self assert: (posts value: e1 -> e2 -> p >> (e3 -> e4 -> q) value: e1) equals: { (e2 -> p >> (e3 -> e4 -> q)) }.
-	self assert: (posts value: m skip >> p value: m tick) equals: { p }.
+	self assert: (posts value: m skip >> p value: m tau) equals: { p }.
 	self assert: (posts value: m stop >> p value: m tick) equals: {  }
 ]
 

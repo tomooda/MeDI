@@ -30,13 +30,16 @@ MediSequentialComposition >> = anObject [
 { #category : 'enumerating' }
 MediSequentialComposition >> acceptableEventsDo: aBlock [
 
-	processes first acceptableEventsDo: aBlock
+	processes first acceptableEventsDo: [ :event |
+			aBlock value: (event isTick
+					 ifTrue: [ MediTauEvent current ]
+					 ifFalse: [ event ]) ]
 ]
 
 { #category : 'testing' }
 MediSequentialComposition >> acceptsEvent: aMediEvent [
 
-	^ processes first acceptsEvent: aMediEvent
+	^ (processes first acceptsEvent: aMediEvent) or: [ aMediEvent isTau and: [ processes first acceptsEvent: MediTickEvent current ] ]
 ]
 
 { #category : 'processing' }
@@ -44,13 +47,14 @@ MediSequentialComposition >> afterEvent: aMediEvent do: aBlock [
 
 	| process |
 	process := processes first.
-	process afterEvent: aMediEvent do: [ :post |
-			process isSkip
-				ifTrue: [
+	process isSkip
+		ifTrue: [
+				aMediEvent isTau ifTrue: [
 						processes size = 2
-							ifTrue: [ aBlock value: processes last ]
-							ifFalse: [ aBlock value: (self shallowCopy processes: processes allButFirst) ] ]
-				ifFalse: [
+							ifTrue: [ aBlock value: processes second ]
+							ifFalse: [ aBlock value: (self shallowCopy processes: processes allButFirst) ] ] ]
+		ifFalse: [
+				process afterEvent: aMediEvent do: [ :post |
 						aBlock value: (self shallowCopy processes: (processes copy
 									  at: 1 put: post;
 									  yourself)) ] ]
