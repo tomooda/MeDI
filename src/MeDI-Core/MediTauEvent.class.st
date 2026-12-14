@@ -1,0 +1,34 @@
+Class {
+	#name : 'MediTauEvent',
+	#superclass : 'MediAbstractEvent',
+	#classInstVars : [
+		'current'
+	],
+	#category : 'MeDI-Core-AST',
+	#package : 'MeDI-Core',
+	#tag : 'AST'
+}
+
+{ #category : 'singleton' }
+MediTauEvent class >> current [
+
+	^ current ifNil: [ current := self new ]
+]
+
+{ #category : 'testing' }
+MediTauEvent >> isTau [
+
+	^ true
+]
+
+{ #category : 'testing' }
+MediTauEvent >> matches: aMediAbstractEvent [
+
+	^ self = aMediAbstractEvent
+]
+
+{ #category : 'printing' }
+MediTauEvent >> printOn: aStream [
+
+	aStream nextPut: $τ
+]

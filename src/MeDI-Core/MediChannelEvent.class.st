@@ -52,6 +52,12 @@ MediChannelEvent >> hash [
 	^ self class hash bitXor: (channel identityHash bitXor: fields hash)
 ]
 
+{ #category : 'testing' }
+MediChannelEvent >> isChannel [
+
+	^ true
+]
+
 { #category : 'printing' }
 MediChannelEvent >> printOn: aStream [
 

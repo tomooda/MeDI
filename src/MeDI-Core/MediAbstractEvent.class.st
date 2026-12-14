@@ -7,6 +7,18 @@ Class {
 }
 
 { #category : 'testing' }
+MediAbstractEvent >> isChannel [
+
+	^ false
+]
+
+{ #category : 'testing' }
+MediAbstractEvent >> isTau [
+
+	^ false
+]
+
+{ #category : 'testing' }
 MediAbstractEvent >> isTick [
 
 	^ false

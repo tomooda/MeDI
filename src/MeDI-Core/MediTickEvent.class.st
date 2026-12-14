@@ -9,7 +9,7 @@ Class {
 	#tag : 'AST'
 }
 
-{ #category : 'accessing' }
+{ #category : 'singleton' }
 MediTickEvent class >> current [
 
 	^ current ifNil: [ current := self new ]

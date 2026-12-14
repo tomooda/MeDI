@@ -87,6 +87,12 @@ TMediNamespace >> stop [
 ]
 
 { #category : 'DSL' }
+TMediNamespace >> tau [
+
+	^ MediTauEvent current
+]
+
+{ #category : 'DSL' }
 TMediNamespace >> tick [
 
 	^ MediTickEvent current
