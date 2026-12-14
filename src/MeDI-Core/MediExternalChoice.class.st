@@ -42,10 +42,14 @@ MediExternalChoice >> acceptsEvent: aMediEvent [
 { #category : 'processing' }
 MediExternalChoice >> afterEvent: aMediEvent do: aBlock [
 
-	1 to: processes size do: [ :index |
-			| process |
-			process := processes at: index.
-			process afterEvent: aMediEvent do: [ :post | aBlock value: post ] ]
+	aMediEvent isTau
+		ifTrue: [
+				1 to: processes size do: [ :index |
+						(processes at: index) afterEvent: aMediEvent do: [ :post |
+								aBlock value: (self shallowCopy processes: (processes copy
+											  at: index put: post;
+											  yourself)) ] ] ]
+		ifFalse: [ processes do: [ :process | process afterEvent: aMediEvent do: [ :post | aBlock value: post ] ] ]
 ]
 
 { #category : 'comparing' }

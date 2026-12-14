@@ -15,6 +15,12 @@ MediTauEvent class >> current [
 	^ current ifNil: [ current := self new ]
 ]
 
+{ #category : 'associating' }
+MediTauEvent >> -> aMediProcess [
+
+	^ MediPrefix event: self process: aMediProcess
+]
+
 { #category : 'testing' }
 MediTauEvent >> isTau [
 

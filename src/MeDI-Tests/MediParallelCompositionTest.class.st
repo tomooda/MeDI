@@ -72,6 +72,51 @@ MediParallelCompositionTest >> testAcceptsEvent [
 ]
 
 { #category : 'tests' }
+MediParallelCompositionTest >> testAfterEventDo_parallel [
+
+	| e1 e2 p e3 e4 q posts |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	p := m p: #P.
+	e3 := m e: #e3.
+	e4 := m e: #e4.
+	q := m p: #Q.
+	posts := [ :process :event |
+	         (Array streamContents: [ :stream | process afterEvent: event do: [ :post | stream nextPut: post ] ]) asSet ].
+	self assert: (posts value: e1 -> e2 -> p // (e3 -> e4 -> q) value: e1) equals: { (e2 -> p // (e3 -> e4 -> q)) } asSet.
+	self assert: (posts value: e1 -> e2 -> p // (e3 -> e4 -> q) value: e3) equals: { (e1 -> e2 -> p // (e4 -> q)) } asSet.
+	self assert: (posts value: e1 -> e2 -> p // (e1 -> e3 -> q) value: e1) equals: {
+			(e2 -> p // (e1 -> e3 -> q)).
+			(e1 -> e2 -> p // (e3 -> q)) } asSet.
+	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: m tau) equals: { (e1 -> p // (e2 -> e3 -> q)) } asSet.
+	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: e1) equals: {  } asSet.
+	self assert: (posts value: m tau -> e1 -> p // (e2 -> e3 -> q) value: e2) equals: { (m tau -> e1 -> p // (e3 -> q)) } asSet
+]
+
+{ #category : 'tests' }
+MediParallelCompositionTest >> testAfterEventDo_sync [
+
+	| e1 e2 p e3 e4 q posts |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	p := m p: #P.
+	e3 := m e: #e3.
+	e4 := m e: #e4.
+	q := m p: #Q.
+	posts := [ :process :event |
+	         (Array streamContents: [ :stream | process afterEvent: event do: [ :post | stream nextPut: post ] ]) asSet ].
+	self assert: (posts value: e1 -> e2 -> p < { #e1 } > (e3 -> e4 -> q) value: e1) equals: {  } asSet.
+	self assert: (posts value: e1 -> e2 -> p < { #e3 } > (e3 -> e4 -> q) value: e3) equals: {  } asSet.
+	self assert: (posts value: e1 -> e2 -> p < { #e1 } > (e1 -> e3 -> q) value: e1) equals: { (e2 -> p < { #e1 } > (e3 -> q)) } asSet.
+	self assert: (posts value: e1 -> e2 -> p < { #e4 } > (e1 -> e3 -> q) value: e1) equals: {
+			(e2 -> p < { #e4 } > (e1 -> e3 -> q)).
+			(e1 -> e2 -> p < { #e4 } > (e3 -> q)) } asSet.
+	self
+		assert: (posts value: m tau -> e1 -> p < { #e1 } > (e2 -> e3 -> q) value: e2)
+		equals: { (m tau -> e1 -> p < { #e1 } > (e3 -> q)) } asSet
+]
+
+{ #category : 'tests' }
 MediParallelCompositionTest >> testEquality [
 
 	| p q r e1 e2 |

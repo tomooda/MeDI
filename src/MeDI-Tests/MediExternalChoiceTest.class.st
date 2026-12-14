@@ -44,6 +44,26 @@ MediExternalChoiceTest >> testAcceptsEvent [
 ]
 
 { #category : 'tests' }
+MediExternalChoiceTest >> testAfterEventDo [
+
+	| e1 e2 p e3 e4 q posts |
+	e1 := m e: #e1.
+	e2 := m e: #e2.
+	p := m p: #P.
+	e3 := m e: #e3.
+	e4 := m e: #e4.
+	q := m p: #Q.
+	posts := [ :process :event | Array streamContents: [ :stream | process afterEvent: event do: [ :post | stream nextPut: post ] ] ].
+	self assert: (posts value: e1 -> p | (e2 -> q) value: e1) equals: { p }.
+	self assert: (posts value: e1 -> p | (e1 -> q) value: e1) equals: {
+			p.
+			q }.
+	self assert: (posts value: m tau -> p | (e1 -> q) value: e1) equals: { q }.
+	self assert: (posts value: m tau -> p | (e1 -> q) value: m tau) equals: { (p | (e1 -> q)) }.
+	self assert: (posts value: e1 -> p | (m tau -> q) value: m tau) equals: { (e1 -> p | q) }
+]
+
+{ #category : 'tests' }
 MediExternalChoiceTest >> testEquality [
 
 	| p q r |
@@ -64,6 +84,25 @@ MediExternalChoiceTest >> testHash [
 	p := m p: #P.
 	q := m p: #Q.
 	self assert: (p | q) hash equals: (p | q) hash
+]
+
+{ #category : 'tests' }
+MediExternalChoiceTest >> testIsRedex [
+
+	self assert: ((m p: #P) | m stop) isRedex.
+	self deny: ((m e: #e1) -> (m p: #P) |((m e: #e2) -> (m p: #Q))) isRedex
+]
+
+{ #category : 'tests' }
+MediExternalChoiceTest >> testNeedsParenthesis [
+
+	self assert: ((m p: #P) | (m p: #Q)) needsParenthesis
+]
+
+{ #category : 'tests' }
+MediExternalChoiceTest >> testPrintOn [
+
+	self shouldnt: [ ((m p: #P) | m stop) printString ] raise: Error
 ]
 
 { #category : 'tests' }

@@ -15,6 +15,12 @@ MediTickEvent class >> current [
 	^ current ifNil: [ current := self new ]
 ]
 
+{ #category : 'associating' }
+MediTickEvent >> -> aMediProcess [
+
+	^ self error: 'tick event should not be used as a prefix'
+]
+
 { #category : 'testing' }
 MediTickEvent >> isTick [
 
