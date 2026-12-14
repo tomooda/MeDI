@@ -64,23 +64,15 @@ For example, the explorer generates the following state diagram. Each state is l
 
 ```mermaid
 stateDiagram-v2
-S1:start.1 -> (end.1 -> #Program(1)) // (start.2 -> (end.2 -> #Program(2)))<{start}>(start.1 -> #Schedule(2))
-S2:end.1 -> #Program(1) // (start.2 -> (end.2 -> #Program(2)))<{start}>(start.2 -> #Schedule(1))
 S1 --> S2 : start.1
-S3:start.1 -> (end.1 -> #Program(1)) // (start.2 -> (end.2 -> #Program(2)))<{start}>(start.2 -> #Schedule(1))
 S2 --> S3 : end.1
-S4:end.1 -> #Program(1) // (end.2 -> #Program(2))<{start}>(start.1 -> #Schedule(2))
 S2 --> S4 : start.2
-S5:start.1 -> (end.1 -> #Program(1)) // (end.2 -> #Program(2))<{start}>(start.1 -> #Schedule(2))
 S3 --> S5 : start.2
 S4 --> S5 : end.1
-S6:end.1 -> #Program(1) // (start.2 -> (end.2 -> #Program(2)))<{start}>(start.1 -> #Schedule(2))
 S4 --> S6 : end.2
-S7:end.1 -> #Program(1) // (end.2 -> #Program(2))<{start}>(start.2 -> #Schedule(1))
 S5 --> S7 : start.1
 S5 --> S1 : end.2
 S6 --> S1 : end.1
-S8:start.1 -> (end.1 -> #Program(1)) // (end.2 -> #Program(2))<{start}>(start.2 -> #Schedule(1))
 S7 --> S8 : end.1
 S7 --> S2 : end.2
 S8 --> S3 : end.2
