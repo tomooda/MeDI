@@ -52,11 +52,12 @@ explorer generateMermaidStateDiagram: (script p: #System).
 The MeDI definition above is intended to describe the same behavior as the following CSP_M expression:
 
 ```csp
+n = 2
 channel start, end : Int
 
 Program(pid) = start!pid -> end!pid -> Program(pid)
-Schedule(pid, n) = start!pid -> Schedule((pid % n) + 1, n)
-System(n) = (||| i : {1..n} @ Program(i)) [| {|start|} |] Schedule(1, n)
+Schedule(pid) = start!pid -> Schedule((pid % n) + 1)
+System = (||| i : {1..n} @ Program(i)) [| {|start|} |] Schedule(1)
 ```
 
 For example, the explorer generates the following state diagram. Each state is labeled with its process expression, and each transition is labeled with the event that occurs:
