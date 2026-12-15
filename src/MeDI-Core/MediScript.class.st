@@ -16,9 +16,9 @@ Class {
 	#superclass : 'Object',
 	#traits : 'TMediNamespace',
 	#classTraits : 'TMediNamespace classTrait',
-	#category : 'MeDI-Core-Builder',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'Builder'
+	#tag : 'Process'
 }
 
 { #category : 'examples' }

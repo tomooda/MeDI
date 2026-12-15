@@ -4,9 +4,9 @@ Class {
 	#instVars : [
 		'block'
 	],
-	#category : 'MeDI-Core-AST',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'AST'
+	#tag : 'Process'
 }
 
 { #category : 'instance creation' }

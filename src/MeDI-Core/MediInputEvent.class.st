@@ -1,9 +1,9 @@
 Class {
 	#name : 'MediInputEvent',
 	#superclass : 'MediChannelEvent',
-	#category : 'MeDI-Core-AST',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'AST'
+	#tag : 'Process'
 }
 
 { #category : 'instance creation' }

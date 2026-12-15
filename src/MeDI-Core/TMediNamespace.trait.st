@@ -25,7 +25,7 @@ TMediNamespace >> e: aSymbol [
 TMediNamespace >> explorer [
 
 	| explorer |
-	explorer := MediExplorer new.
+	explorer := MediProcessExplorer new.
 	self shareNamespaceWith: explorer.
 	^ explorer
 ]
@@ -47,6 +47,15 @@ TMediNamespace >> initializeNamespace [
 
 	channels := IdentitySet new.
 	processes := IdentityDictionary new
+]
+
+{ #category : 'namespace' }
+TMediNamespace >> lstAt: aSymbol [
+
+	^ MediLTSBuilder new
+		  namespace: self;
+		  process: (processes at: aSymbol);
+		  build
 ]
 
 { #category : 'DSL' }

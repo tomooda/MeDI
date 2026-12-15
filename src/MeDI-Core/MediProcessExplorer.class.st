@@ -1,5 +1,5 @@
 Class {
-	#name : 'MediExplorer',
+	#name : 'MediProcessExplorer',
 	#superclass : 'Object',
 	#traits : 'TMediNamespace',
 	#classTraits : 'TMediNamespace classTrait',
@@ -7,69 +7,78 @@ Class {
 		'agenda',
 		'done'
 	],
-	#category : 'MeDI-Core-Engine',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'Engine'
+	#tag : 'Process'
 }
 
 { #category : 'examples' }
-MediExplorer class >> exampleSchedulerStateDiagram: n [
+MediProcessExplorer class >> exampleSchedulerStateDiagram: n [
 
 	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
 	| script explorer |
 	script := MediScript exampleScheduler: n.
-	explorer := MediExplorer new.
+	explorer := self new.
 	script shareNamespaceWith: explorer.
 	^ explorer generateMermaidStateDiagram: (explorer p: #System)
 ]
 
 { #category : 'api' }
-MediExplorer >> addToAgenda: aMediProcess [
+MediProcessExplorer >> addToAgenda: aMediProcess [
 
 	agenda add: aMediProcess.
 	done add: aMediProcess
 ]
 
 { #category : 'api' }
-MediExplorer >> generateMermaidStateDiagram: aMediProcess [
+MediProcessExplorer >> generateMermaidStateDiagram: aMediProcess [
 
 	^ String streamContents: [ :stream | self generateMermaidStateDiagram: aMediProcess on: stream ]
 ]
 
 { #category : 'api' }
-MediExplorer >> generateMermaidStateDiagram: aMediProcess on: aStream [
+MediProcessExplorer >> generateMermaidStateDiagram: aMediProcess displayProcess: aBlock on: aStream [
 
-	| pid processNames getPid |
+	| pid processNames getPid start |
 	pid := 0.
 	processNames := Dictionary new: 1024.
 	getPid := [ :process |
 		          processNames at: process ifAbsentPut: [
 				          | label |
 				          label := 'S' , (pid := pid + 1) printString.
-				          aStream
-					          nextPutAll: label;
-					          nextPut: $:.
-				          process printOn: aStream.
-				          aStream cr.
+				          aBlock ifNotNil: [
+						          aStream
+							          nextPutAll: label;
+							          nextPut: $:.
+						          aStream nextPutAll: (aBlock cull: process cull: label).
+						          aStream cr ].
 				          label ] ].
 	aStream
 		nextPutAll: 'stateDiagram-v2';
 		cr.
-	self startWith: (aMediProcess reduceWith: self) limit: 100 do: [ :pre :event :post |
-			| prePid postPid |
-			prePid := getPid value: pre.
-			postPid := getPid value: post.
+	start := aMediProcess reduceWith: self.
+	aStream
+		nextPutAll: '[*] --> ';
+		nextPutAll: (getPid value: start);
+		cr.
+	self startWith: (aMediProcess reduceWith: self) do: [ :pre :event :post |
 			aStream
-				nextPutAll: prePid;
+				nextPutAll: (getPid value: pre);
 				nextPutAll: ' --> ';
-				nextPutAll: postPid;
+				nextPutAll: (getPid value: post);
 				nextPutAll: ' : '.
 			event printOn: aStream.
 			aStream cr ]
 ]
 
+{ #category : 'api' }
+MediProcessExplorer >> generateMermaidStateDiagram: aMediProcess on: aStream [
+
+	self generateMermaidStateDiagram: aMediProcess displayProcess: nil on: aStream
+]
+
 { #category : 'initialization' }
-MediExplorer >> initialize [
+MediProcessExplorer >> initialize [
 
 	super initialize.
 	self initializeNamespace.
@@ -78,14 +87,35 @@ MediExplorer >> initialize [
 ]
 
 { #category : 'api' }
-MediExplorer >> reset [
+MediProcessExplorer >> reset [
 
 	agenda removeAll.
 	done removeAll
 ]
 
 { #category : 'api' }
-MediExplorer >> startWith: aMediProcess limit: aNumber do: aBlock [
+MediProcessExplorer >> startWith: aMediProcess do: aBlock [
+
+	self
+		reset;
+		addToAgenda: (aMediProcess reduceWith: self).
+	[ agenda notEmpty ] whileTrue: [
+			| process |
+			process := agenda removeFirst.
+			process acceptableEventsDo: [ :event |
+					process afterEvent: event do: [ :redex |
+							| post |
+							post := redex reduceWith: self.
+							(event isTick and: [ post isStop not ])
+								ifTrue: [ aBlock value: process value: self tau value: post ]
+								ifFalse: [ aBlock value: process value: event value: post ].
+							(done includes: post) ifFalse: [
+									done add: post.
+									agenda addLast: post ] ] ] ]
+]
+
+{ #category : 'api' }
+MediProcessExplorer >> startWith: aMediProcess limit: aNumber do: aBlock [
 
 	| count |
 	self

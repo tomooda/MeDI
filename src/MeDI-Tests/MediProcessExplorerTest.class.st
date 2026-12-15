@@ -1,5 +1,5 @@
 Class {
-	#name : 'MediExplorerTest',
+	#name : 'MediProcessExplorerTest',
 	#superclass : 'TestCase',
 	#traits : 'TMediNamespaceTest',
 	#classTraits : 'TMediNamespaceTest classTrait',
@@ -13,9 +13,9 @@ Class {
 }
 
 { #category : 'initialization' }
-MediExplorerTest >> setUp [
+MediProcessExplorerTest >> setUp [
 
-	fixture := MediExplorer new.
+	fixture := MediProcessExplorer new.
 	self setUpNamespace.
 	skip := fixture skip.
 	stop := fixture stop.
@@ -23,7 +23,7 @@ MediExplorerTest >> setUp [
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_externalChoice [
+MediProcessExplorerTest >> testStartWithLimitDo_externalChoice [
 
 	| e1 e2 e3 e4 paths |
 	e1 := fixture e: #e1.
@@ -58,7 +58,7 @@ MediExplorerTest >> testStartWithLimitDo_externalChoice [
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_interleave [
+MediProcessExplorerTest >> testStartWithLimitDo_interleave [
 
 	| e1 e2 paths |
 	e1 := fixture e: #e1.
@@ -91,7 +91,7 @@ MediExplorerTest >> testStartWithLimitDo_interleave [
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_prefix [
+MediProcessExplorerTest >> testStartWithLimitDo_prefix [
 
 	| e1 e2 |
 	e1 := fixture e: #e1.
@@ -106,7 +106,7 @@ MediExplorerTest >> testStartWithLimitDo_prefix [
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_skip [
+MediProcessExplorerTest >> testStartWithLimitDo_skip [
 
 	fixture startWith: stop limit: 1000 do: [ :pre :event :post | self fail ].
 	self
@@ -116,13 +116,13 @@ MediExplorerTest >> testStartWithLimitDo_skip [
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_stop [
+MediProcessExplorerTest >> testStartWithLimitDo_stop [
 
 	fixture startWith: stop limit: 1000 do: [ :pre :event :post | self fail ]
 ]
 
 { #category : 'tests' }
-MediExplorerTest >> testStartWithLimitDo_sync [
+MediProcessExplorerTest >> testStartWithLimitDo_sync [
 
 	| e1 e2 e3 e4 e5 paths |
 	e1 := fixture e: #e1.

@@ -4,9 +4,9 @@ Class {
 	#instVars : [
 		'event'
 	],
-	#category : 'MeDI-Core-AST',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'AST'
+	#tag : 'Process'
 }
 
 { #category : 'comparing' }

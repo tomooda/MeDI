@@ -6,9 +6,9 @@ Class {
 		'process1',
 		'process2'
 	],
-	#category : 'MeDI-Core-AST',
+	#category : 'MeDI-Core-Process',
 	#package : 'MeDI-Core',
-	#tag : 'AST'
+	#tag : 'Process'
 }
 
 { #category : 'instance creation' }
@@ -129,7 +129,8 @@ MediParallelComposition >> printOn: aStream [
 	process1 printOn: aStream.
 	channels ifNil: [ aStream nextPutAll: ' // ' ] ifNotNil: [
 			aStream nextPutAll: '<{'.
-			channels do: [ :symbol | aStream nextPutAll: symbol ] separatedBy: [ aStream nextPutAll: ' . ' ] ].
+			channels do: [ :symbol | aStream nextPutAll: symbol ] separatedBy: [ aStream nextPutAll: ' . ' ].
+			aStream nextPutAll: '}>' ].
 	process2 needsParenthesis ifTrue: [ aStream nextPut: $( ].
 	process2 printOn: aStream.
 	process2 needsParenthesis ifTrue: [ aStream nextPut: $) ]
