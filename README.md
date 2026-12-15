@@ -64,6 +64,7 @@ For example, the explorer generates the following state diagram. Each state is l
 
 ```mermaid
 stateDiagram-v2
+[*] --> S1
 S1 --> S2 : start.1
 S2 --> S3 : end.1
 S2 --> S4 : start.2
