@@ -61,7 +61,10 @@ MediLabelledTransitionSystem >> addTransitionFrom: aMediLTSNode event: aMediEven
 { #category : 'enumerating' }
 MediLabelledTransitionSystem >> atNode: aMediLTSNode eventsAndDestinationsDo: aBlock [
 
-	transitions at: aMediLTSNode ifPresent: [ :eventToNode | eventToNode keysAndValuesDo: aBlock ]
+	transitions
+		at: aMediLTSNode
+		ifPresent: [ :eventToNode |
+		eventToNode keysAndValuesDo: [ :event :dests | dests do: [ :dest | aBlock value: event value: dest ] ] ]
 ]
 
 { #category : 'removing' }
@@ -124,6 +127,18 @@ MediLabelledTransitionSystem >> initialize [
 	startNodes := OrderedCollection new.
 	transitions := Dictionary new.
 	processes := Dictionary new
+]
+
+{ #category : 'enumerating' }
+MediLabelledTransitionSystem >> nodesDo: aBlock [
+
+	nodes do: aBlock
+]
+
+{ #category : 'enumerating' }
+MediLabelledTransitionSystem >> startNodesDo: aBlock [
+
+	startNodes do: aBlock
 ]
 
 { #category : 'enumerating' }
