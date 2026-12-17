@@ -12,10 +12,21 @@ Class {
 	#tag : 'LST'
 }
 
+{ #category : 'examples' }
+MediLTSRoassalBuilder class >> exampleSchedulerStateDiagram: n [
+
+	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
+	^ (self new
+		   lts: ((MediScript exampleScheduler: n) lstAt: #System);
+		   build)
+		  zoomToFit;
+		  inspect
+]
+
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> eventLabelColor [
 
-	^ Color lightGray
+	^ Color lightGray alpha: 0.5
 ]
 
 { #category : 'accessing' }
@@ -57,27 +68,13 @@ MediLTSRoassalBuilder >> lts: aMediLabelledTransitionSystem [
 ]
 
 { #category : 'instance creation' }
-MediLTSRoassalBuilder >> newHBezierFrom: aRSShape to: anotherRSShape for: aMediEvent [
-
-	| size |
-	size := 10.
-	^ RSBezier new
-		  from: aRSShape;
-		  to: anotherRSShape;
-		  width: 2;
-		  attachPoint: (RSBorderAttachPoint new endOffset: size // 2);
-		  markerEnd: ((RSShapeFactory arrow size: size) asMarker offset: size // 2);
-		  model: aMediEvent
-]
-
-{ #category : 'instance creation' }
 MediLTSRoassalBuilder >> newLabelForEvent: aMediEvent [
 
 	| label |
 	label := RSLabel new text: aMediEvent printString.
 	^ {
 		  (RSBox new
-			   extent: label extent;
+			   extent: label extent + (4 @ 4);
 			   color: self eventLabelColor).
 		  label } asShapeFor: aMediEvent
 ]
@@ -92,8 +89,7 @@ MediLTSRoassalBuilder >> newLineFrom: aRSShape to: anotherRSShape for: aMediEven
 		  to: anotherRSShape;
 		  width: 2;
 		  attachPoint: (RSBorderAttachPoint new endOffset: size // 2);
-		  "controlPointsController: RSHorizontalCPAPController new;"markerEnd:
-			  ((RSShapeFactory arrow size: size) asMarker offset: size // 2);
+		  markerEnd: ((RSShapeFactory arrow size: size) asMarker offset: size // 2);
 		  model: aMediEvent
 ]
 
@@ -121,21 +117,6 @@ MediLTSRoassalBuilder >> newShapeForStart [
 				                color: Color black ]
 ]
 
-{ #category : 'instance creation' }
-MediLTSRoassalBuilder >> newVBezierFrom: aRSShape to: anotherRSShape for: aMediEvent [
-
-	| size |
-	size := 10.
-	^ RSBezier new
-		  from: aRSShape;
-		  to: anotherRSShape;
-		  width: 2;
-		  attachPoint: (RSHorizontalAttachPoint new endOffset: size // 2);
-		  controlPointsController: RSHorizontalCPAPController new;
-		  markerEnd: ((RSShapeFactory arrow size: size) asMarker offset: size // 2);
-		  model: aMediEvent
-]
-
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> nodeLabelColor [
 
@@ -146,7 +127,13 @@ MediLTSRoassalBuilder >> nodeLabelColor [
 MediLTSRoassalBuilder >> renderBackEdgesIn: aRSCanvas [
 
 	backEdges do: [ :triple |
-		aRSCanvas add: (self newVBezierFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple) ]
+			| edge edgeLabel |
+			edge := self newLineFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple.
+			edgeLabel := self newLabelForEvent: triple second.
+			edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge position ] for: edgeLabel.
+			aRSCanvas
+				add: edge;
+				add: edgeLabel ]
 ]
 
 { #category : 'rendering' }
@@ -178,10 +165,16 @@ MediLTSRoassalBuilder >> renderDagEdgesIn: aRSCanvas [
 										event.
 										nextNode } ]
 						ifFalse: [
-								aRSCanvas add: (self newLineFrom: shape to: (nodeShapes at: nextNode) for: {
-											 node.
-											 event.
-											 nextNode }).
+								| edge edgeLabel |
+								edge := self newLineFrom: shape to: (nodeShapes at: nextNode) for: {
+										        node.
+										        event.
+										        nextNode }.
+								edgeLabel := self newLabelForEvent: event.
+								edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge position ] for: edgeLabel.
+								aRSCanvas
+									add: edge;
+									add: edgeLabel.
 								(done includes: nextNode) ifFalse: [
 										done add: nextNode.
 										agenda addLast: {
