@@ -15,7 +15,7 @@ Class {
 { #category : 'examples' }
 MediProcessExplorer class >> exampleSchedulerStateDiagram: n [
 
-	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
+	<script: '(self exampleSchedulerStateDiagram: 4) inspect'>
 	| script explorer |
 	script := MediScript exampleScheduler: n.
 	explorer := self new.

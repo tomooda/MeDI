@@ -20,7 +20,7 @@ MediLTSRoassalBuilder class >> exampleSchedulerStateDiagram: n [
 		   lts: ((MediScript exampleScheduler: n) lstAt: #System);
 		   build)
 		  zoomToFit;
-		  inspect
+		  yourself
 ]
 
 { #category : 'accessing' }
@@ -32,7 +32,7 @@ MediLTSRoassalBuilder >> eventLabelColor [
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> horizontalGap [
 
-	^ 160
+	^ 320
 ]
 
 { #category : 'initialization' }
@@ -130,7 +130,10 @@ MediLTSRoassalBuilder >> renderBackEdgesIn: aRSCanvas [
 			| edge edgeLabel |
 			edge := self newLineFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple.
 			edgeLabel := self newLabelForEvent: triple second.
-			edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge position ] for: edgeLabel.
+			edge
+				when: RSPositionChangedEvent , RSExtentChangedEvent
+				do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ]
+				for: edgeLabel.
 			aRSCanvas
 				add: edge;
 				add: edgeLabel ]
@@ -171,7 +174,7 @@ MediLTSRoassalBuilder >> renderDagEdgesIn: aRSCanvas [
 										        event.
 										        nextNode }.
 								edgeLabel := self newLabelForEvent: event.
-								edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge position ] for: edgeLabel.
+								edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ] for: edgeLabel.
 								aRSCanvas
 									add: edge;
 									add: edgeLabel.
@@ -203,5 +206,5 @@ MediLTSRoassalBuilder >> renderNodesIn: aRSCanvas [
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> verticalGap [
 
-	^ 40
+	^ 80
 ]
