@@ -7,9 +7,9 @@ Class {
 		'backEdges',
 		'startShape'
 	],
-	#category : 'MeDI-Core-LST',
+	#category : 'MeDI-Core-Roassal',
 	#package : 'MeDI-Core',
-	#tag : 'LST'
+	#tag : 'Roassal'
 }
 
 { #category : 'examples' }
@@ -65,6 +65,21 @@ MediLTSRoassalBuilder >> lts [
 MediLTSRoassalBuilder >> lts: aMediLabelledTransitionSystem [
 
 	lts := aMediLabelledTransitionSystem
+]
+
+{ #category : 'instance creation' }
+MediLTSRoassalBuilder >> newBezierFrom: aRSShape to: anotherRSShape for: aMediEvent [
+
+	| size |
+	size := 10.
+	^ RSBezier new
+		  from: aRSShape;
+		  to: anotherRSShape;
+		  width: 2;
+		  attachPoint: (RSBorderAttachPoint new endOffset: size // 2);
+		  controlPointsController: MediBezierCPAPController new;
+		  markerEnd: ((RSShapeFactory arrow size: size) asMarker offset: size // 2);
+		  model: aMediEvent
 ]
 
 { #category : 'instance creation' }
@@ -128,7 +143,7 @@ MediLTSRoassalBuilder >> renderBackEdgesIn: aRSCanvas [
 
 	backEdges do: [ :triple |
 			| edge edgeLabel |
-			edge := self newLineFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple.
+			edge := self newBezierFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple.
 			edgeLabel := self newLabelForEvent: triple second.
 			edge
 				when: RSPositionChangedEvent , RSExtentChangedEvent
@@ -169,7 +184,7 @@ MediLTSRoassalBuilder >> renderDagEdgesIn: aRSCanvas [
 										nextNode } ]
 						ifFalse: [
 								| edge edgeLabel |
-								edge := self newLineFrom: shape to: (nodeShapes at: nextNode) for: {
+								edge := self newBezierFrom: shape to: (nodeShapes at: nextNode) for: {
 										        node.
 										        event.
 										        nextNode }.
