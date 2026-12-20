@@ -16,7 +16,7 @@ Class {
 MediLabelledTransitionSystem class >> exampleSchedulerStateDiagram: n [
 
 	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
-	^ (MediScript exampleScheduler: n) lstAt: #System
+	^ (MediScript exampleScheduler: n) ltsAt: #System
 ]
 
 { #category : 'instance creation' }

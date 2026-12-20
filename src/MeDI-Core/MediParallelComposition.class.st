@@ -58,12 +58,12 @@ MediParallelComposition >> acceptableEventsDo: aBlock [
 				process2 acceptableEventsDo: [ :event | (event isTick not or: [ hasTick ]) ifTrue: [ aBlock value: event ] ] ]
 		ifFalse: [
 				process1 acceptableEventsDo: [ :event |
-						((channels includes: event channel) or: [ event isTick ])
+						((event isChannel and: [ channels includes: event channel ]) or: [ event isTick ])
 							ifTrue: [ (process2 acceptsEvent: event) ifTrue: [ aBlock value: event ] ]
 							ifFalse: [ aBlock value: event ] ].
 
 				process2 acceptableEventsDo: [ :event |
-					((channels includes: event channel) or: [ event isTick ]) ifFalse: [ aBlock value: event ] ] ]
+					((event isChannel and: [ channels includes: event channel ]) or: [ event isTick ]) ifFalse: [ aBlock value: event ] ] ]
 ]
 
 { #category : 'testing' }

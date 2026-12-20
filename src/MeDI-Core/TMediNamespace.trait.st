@@ -30,6 +30,18 @@ TMediNamespace >> explorer [
 	^ explorer
 ]
 
+{ #category : 'converting' }
+TMediNamespace >> generateMermaidStateDiagram: aMediProcess [
+
+	^ String streamContents: [ :stream | self generateMermaidStateDiagram: aMediProcess on: stream ]
+]
+
+{ #category : 'converting' }
+TMediNamespace >> generateMermaidStateDiagram: aMediProcess on: aStream [
+
+	^ (self ltsFrom: aMediProcess) generateMermaidStateDiagramOn: aStream
+]
+
 { #category : 'testing' }
 TMediNamespace >> hasChannel: aSymbol [
 
@@ -50,11 +62,20 @@ TMediNamespace >> initializeNamespace [
 ]
 
 { #category : 'namespace' }
-TMediNamespace >> lstAt: aSymbol [
+TMediNamespace >> ltsAt: aSymbol [
 
 	^ MediLTSBuilder new
 		  namespace: self;
 		  process: (processes at: aSymbol);
+		  build
+]
+
+{ #category : 'namespace' }
+TMediNamespace >> ltsFrom: aMediProcess [
+
+	^ MediLTSBuilder new
+		  namespace: self;
+		  process: aMediProcess;
 		  build
 ]
 

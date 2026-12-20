@@ -110,6 +110,16 @@ MediScript >> initialize [
 	self initializeNamespace
 ]
 
+{ #category : 'user interface' }
+MediScript >> openWithRoassal: aMediProcess [
+
+	^ (MediLTSRoassalBuilder new
+		   lts: (self ltsFrom: aMediProcess);
+		   build)
+		  zoomToFit;
+		  inspect
+]
+
 { #category : 'DSL' }
 MediScript >> process: aSymbol def: aMediProcessOrBlock [
 

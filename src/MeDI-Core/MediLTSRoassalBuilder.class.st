@@ -17,7 +17,7 @@ MediLTSRoassalBuilder class >> exampleSchedulerStateDiagram: n [
 
 	<script: '(self exampleSchedulerStateDiagram: 2) inspect'>
 	^ (self new
-		   lts: ((MediScript exampleScheduler: n) lstAt: #System);
+		   lts: ((MediScript exampleScheduler: n) ltsAt: #System);
 		   build)
 		  zoomToFit;
 		  yourself
