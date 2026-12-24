@@ -23,6 +23,15 @@ MediProcessExplorer class >> exampleSchedulerStateDiagram: n [
 	^ explorer generateMermaidStateDiagram: (explorer p: #System)
 ]
 
+{ #category : 'examples' }
+MediProcessExplorer class >> exampleSchedulerStateDiagramWithProcesses: n [
+
+	<script: '(self exampleSchedulerStateDiagramWithProcesses: 2) inspect'>
+	| explorer |
+	explorer := (MediScript exampleScheduler: n) explorer.
+	^ explorer generateMermaidStateDiagram: (explorer p: #System) displayProcess: [ :process | process printString ]
+]
+
 { #category : 'api' }
 MediProcessExplorer >> addToAgenda: aMediProcess [
 
@@ -34,6 +43,12 @@ MediProcessExplorer >> addToAgenda: aMediProcess [
 MediProcessExplorer >> generateMermaidStateDiagram: aMediProcess [
 
 	^ String streamContents: [ :stream | self generateMermaidStateDiagram: aMediProcess on: stream ]
+]
+
+{ #category : 'api' }
+MediProcessExplorer >> generateMermaidStateDiagram: aMediProcess displayProcess: aBlock [
+
+	^ String streamContents: [ :stream | self generateMermaidStateDiagram: aMediProcess displayProcess: aBlock on: stream ]
 ]
 
 { #category : 'api' }
