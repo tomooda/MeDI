@@ -5,7 +5,9 @@ Class {
 		'lts',
 		'nodeShapes',
 		'backEdges',
-		'startShape'
+		'startShape',
+		'horizontalGap',
+		'verticalGap'
 	],
 	#category : 'MeDI-Core-Roassal',
 	#package : 'MeDI-Core',
@@ -32,7 +34,13 @@ MediLTSRoassalBuilder >> eventLabelColor [
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> horizontalGap [
 
-	^ 320
+	^ horizontalGap
+]
+
+{ #category : 'accessing' }
+MediLTSRoassalBuilder >> horizontalGap: aNumber [
+
+	horizontalGap := aNumber
 ]
 
 { #category : 'initialization' }
@@ -40,7 +48,9 @@ MediLTSRoassalBuilder >> initialize [
 
 	super initialize.
 	nodeShapes := Dictionary new.
-	backEdges := OrderedCollection new
+	backEdges := OrderedCollection new.
+	horizontalGap := 320.
+	verticalGap := 80
 ]
 
 { #category : 'rendering' }
@@ -146,7 +156,7 @@ MediLTSRoassalBuilder >> renderBackEdgesIn: aRSCanvas [
 			edge := self newBezierFrom: (nodeShapes at: triple first) to: (nodeShapes at: triple third) for: triple.
 			edgeLabel := self newLabelForEvent: triple second.
 			edge
-				when: RSPositionChangedEvent , RSExtentChangedEvent
+				when: RSExtentChangedEvent
 				do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ]
 				for: edgeLabel.
 			aRSCanvas
@@ -189,7 +199,10 @@ MediLTSRoassalBuilder >> renderDagEdgesIn: aRSCanvas [
 										        event.
 										        nextNode }.
 								edgeLabel := self newLabelForEvent: event.
-								edge when: RSPositionChangedEvent , RSExtentChangedEvent do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ] for: edgeLabel.
+								edge
+									when: RSExtentChangedEvent
+									do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ]
+									for: edgeLabel.
 								aRSCanvas
 									add: edge;
 									add: edgeLabel.
@@ -221,5 +234,11 @@ MediLTSRoassalBuilder >> renderNodesIn: aRSCanvas [
 { #category : 'accessing' }
 MediLTSRoassalBuilder >> verticalGap [
 
-	^ 80
+	^ verticalGap
+]
+
+{ #category : 'accessing' }
+MediLTSRoassalBuilder >> verticalGap: aNumber [
+
+	verticalGap := aNumber
 ]
