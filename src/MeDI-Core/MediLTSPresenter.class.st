@@ -73,7 +73,7 @@ MediLTSPresenter >> renderSlidersIn: aRSCanvas [
 		max: self horizontalGap * 3;
 		value: self horizontalGap;
 		length: 100;
-		position: aRSCanvas extent - (60 @ 10);
+		position: aRSCanvas extent - (70 @ 10);
 		pinToCorner: true;
 		action: [ :v | self horizontalGap: v ];
 		build.
@@ -84,7 +84,7 @@ MediLTSPresenter >> renderSlidersIn: aRSCanvas [
 		max: self verticalGap * 3;
 		value: self verticalGap;
 		length: 100;
-		position: aRSCanvas extent - (10 @ 60);
+		position: aRSCanvas extent - (10 @ 70);
 		pinToCorner: true;
 		action: [ :v | self verticalGap: v ];
 		build
