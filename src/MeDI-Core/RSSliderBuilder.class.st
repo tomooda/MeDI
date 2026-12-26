@@ -10,7 +10,8 @@ Class {
 		'length',
 		'action',
 		'position',
-		'pinToCorner'
+		'pinToCorner',
+		'orientation'
 	],
 	#category : 'MeDI-Core-Roassal',
 	#package : 'MeDI-Core',
@@ -20,19 +21,36 @@ Class {
 { #category : 'examples' }
 RSSliderBuilder class >> example [
 
-	| canvas circle |
+	| canvas ellipse |
 	canvas := RSCanvas new extent: 500 @ 500.
-	circle := RSCircle new
-		          extent: 10 @ 10;
-		          color: Color red;
-		          position: 100 @ 100.
-	canvas add: circle.
+	ellipse := RSEllipse new
+		           extent: 10 @ 10;
+		           color: Color red;
+		           position: 100 @ 100.
+	canvas add: ellipse.
 	self new
 		container: canvas;
-		position: 350 @ 450;
+		min: 0;
+		max: 200;
+		value: 10;
+		length: 100;
+		position: 430 @ 490;
 		pinToCorner: true;
 		action: [ :v |
-				circle extent: v @ v.
+				ellipse extent: v @ ellipse extent y.
+				canvas signalUpdate ];
+		build.
+	self new
+		container: canvas;
+		beVertical;
+		min: 0;
+		max: 200;
+		value: 10;
+		length: 100;
+		position: 490 @ 430;
+		pinToCorner: true;
+		action: [ :v |
+				ellipse extent: ellipse extent x @ v.
 				canvas signalUpdate ];
 		build.
 	canvas inspect
@@ -48,6 +66,18 @@ RSSliderBuilder >> action [
 RSSliderBuilder >> action: aBlock [
 
 	action := aBlock
+]
+
+{ #category : 'accessing' }
+RSSliderBuilder >> beHorizontal [
+
+	self orientation: #horizontal
+]
+
+{ #category : 'accessing' }
+RSSliderBuilder >> beVertical [
+
+	self orientation: #vertical
 ]
 
 { #category : 'defaults' }
@@ -69,6 +99,12 @@ RSSliderBuilder >> defaultMin [
 ]
 
 { #category : 'defaults' }
+RSSliderBuilder >> defaultOrientation [
+
+	^ #horizontal
+]
+
+{ #category : 'defaults' }
 RSSliderBuilder >> defaultPinToCorner [
 
 	^ false
@@ -83,10 +119,13 @@ RSSliderBuilder >> defaultPosition [
 { #category : 'defaults' }
 RSSliderBuilder >> defaultRail [
 
+	| half dp |
+	half := self length * 0.5.
+	dp := self ifHorizontal: [ half @ 0 ] ifVertical: [ 0 @ half ].
 	^ RSLine new
-		  startPoint: self position - (self length * 0.5 @ 0);
-		  endPoint: self position + (self length * 0.5 @ 0);
-		  color: Color lightGray;
+		  startPoint: self position - dp;
+		  endPoint: self position + dp;
+		  color: (Color gray: 0.9);
 		  width: 3;
 		  yourself
 ]
@@ -94,11 +133,11 @@ RSSliderBuilder >> defaultRail [
 { #category : 'defaults' }
 RSSliderBuilder >> defaultSlider [
 
-	^ RSBox new
+	^ RSCircle new
 		  extent: 20 @ 20;
-		  color: Color lightGray;
+		  color: (Color gray: 0.9);
 		  position: self sliderPosition;
-		  cornerRadius: 5;
+"		  cornerRadius: 5;"
 		  yourself
 ]
 
@@ -106,6 +145,14 @@ RSSliderBuilder >> defaultSlider [
 RSSliderBuilder >> defaultValue [
 
 	^ self min + self max * 0.5
+]
+
+{ #category : 'controlling' }
+RSSliderBuilder >> ifHorizontal: aBlock ifVertical: anotherBlock [
+
+	^ self orientation = #horizontal
+		  ifTrue: [ aBlock value ]
+		  ifFalse: [ anotherBlock value ]
 ]
 
 { #category : 'accessing' }
@@ -142,6 +189,18 @@ RSSliderBuilder >> min [
 RSSliderBuilder >> min: aNumber [
 
 	min := aNumber
+]
+
+{ #category : 'accessing' }
+RSSliderBuilder >> orientation [
+
+	^ orientation ifNil: [ orientation := self defaultOrientation ]
+]
+
+{ #category : 'accessing' }
+RSSliderBuilder >> orientation: aSymbol [
+
+	orientation := aSymbol
 ]
 
 { #category : 'accessing' }
@@ -183,17 +242,16 @@ RSSliderBuilder >> rail: aRSShape [
 { #category : 'rendering' }
 RSSliderBuilder >> renderIn: aCanvas [
 
-	self rail setAsFixed.
-	self slider
-		position: self sliderPosition;
-		setAsFixed.
+	self slider position: self sliderPosition.
 	aCanvas add: self rail.
-	aCanvas add: slider.
+	aCanvas add: self slider.
+	self rail setAsFixed.
+	self slider setAsFixed.
 	self pinToCorner ifTrue: [
 			aCanvas
 				when: RSExtentChangedEvent do: [ :ev | self slider translateBy: ev newExtent - ev oldExtent ] for: self slider;
 				when: RSExtentChangedEvent do: [ :ev | self rail translateBy: ev newExtent - ev oldExtent ] for: self rail ].
-	self slider @ (RSHorizontalSliderInteraction new
+	self slider @ ((self ifHorizontal: [ RSHorizontalSliderInteraction new ] ifVertical: [ RSVerticalSliderInteraction new ])
 		 min: self min;
 		 max: self max;
 		 value: self value;
@@ -216,7 +274,9 @@ RSSliderBuilder >> slider: aRSShape [
 { #category : 'accessing' }
 RSSliderBuilder >> sliderPosition [
 
-	^ self value - (self min + self max * 0.5) * self length / (self max - self min) @ 0 + self position
+	| delta |
+	delta := self value - (self min + self max * 0.5) * self length / (self max - self min).
+	^ self ifHorizontal: [ delta @ 0 + self position ] ifVertical: [ 0 @ delta negated + self position ]
 ]
 
 { #category : 'accessing' }

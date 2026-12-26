@@ -221,7 +221,7 @@ MediLTSRoassalBuilder >> renderIn: aCanvas [
 		renderDagEdgesIn: aCanvas;
 		layoutDag;
 		renderBackEdgesIn: aCanvas.
-	aCanvas zoomToFit
+	"aCanvas zoomToFit"
 ]
 
 { #category : 'rendering' }

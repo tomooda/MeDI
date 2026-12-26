@@ -3,8 +3,8 @@ Class {
 	#superclass : 'SpPresenterWithModel',
 	#instVars : [
 		'roassal',
-		'horizontalGapSlider',
-		'verticalGapSlider'
+		'horizontalGap',
+		'verticalGap'
 	],
 	#category : 'MeDI-Core-Labelled Transition System',
 	#package : 'MeDI-Core',
@@ -22,28 +22,20 @@ MediLTSPresenter class >> exampleSchedulerStateDiagram: n [
 { #category : 'layout' }
 MediLTSPresenter >> defaultLayout [
 
-	^ SpBoxLayout newVertical
-		  add: (SpBoxLayout newHorizontal vAlignCenter
-				   add: 'Horizontal gap' expand: false;
-				   add: horizontalGapSlider expand: true)
-		  expand: false;
-		  add: (SpBoxLayout newHorizontal vAlignCenter
-				   add: 'Vertical gap' expand: false;
-				   add: verticalGapSlider expand: true)
-		  expand: false;
-		  add: roassal expand: true
+	^ SpBoxLayout newVertical add: roassal expand: true
 ]
 
 { #category : 'accessing' }
 MediLTSPresenter >> horizontalGap [
 
-	^ horizontalGapSlider value
+	^ horizontalGap ifNil: [ horizontalGap := 160 ]
 ]
 
 { #category : 'accessing' }
 MediLTSPresenter >> horizontalGap: aNumber [
 
-	horizontalGapSlider value: aNumber
+	horizontalGap := aNumber.
+	self horizontalGapChanged
 ]
 
 { #category : 'updating' }
@@ -56,20 +48,7 @@ MediLTSPresenter >> horizontalGapChanged [
 MediLTSPresenter >> initializePresenters [
 
 	roassal := self newRoassal.
-	horizontalGapSlider := self newSlider
-		                       min: 0;
-		                       max: 640;
-		                       quantum: 1;
-		                       value: 320;
-		                       whenValueChangedDo: [ self horizontalGapChanged ];
-		                       yourself.
-	verticalGapSlider := self newSlider
-		                     min: 0;
-		                     max: 160;
-		                     quantum: 1;
-		                     value: 80;
-		                     whenValueChangedDo: [ self verticalGapChanged ];
-		                     yourself
+	self renderSlidersIn: roassal canvas
 ]
 
 { #category : 'initialization' }
@@ -83,6 +62,32 @@ MediLTSPresenter >> initializeWindow: aSpWindowPresenter [
 MediLTSPresenter >> modelChanged [
 
 	self updateCanvas
+]
+
+{ #category : 'rendering' }
+MediLTSPresenter >> renderSlidersIn: aRSCanvas [
+
+	RSSliderBuilder new
+		container: aRSCanvas;
+		min: 0;
+		max: self horizontalGap * 3;
+		value: self horizontalGap;
+		length: 100;
+		position: aRSCanvas extent - (60 @ 10);
+		pinToCorner: true;
+		action: [ :v | self horizontalGap: v ];
+		build.
+	RSSliderBuilder new
+		container: aRSCanvas;
+		beVertical;
+		min: 0;
+		max: self verticalGap * 3;
+		value: self verticalGap;
+		length: 100;
+		position: aRSCanvas extent - (10 @ 60);
+		pinToCorner: true;
+		action: [ :v | self verticalGap: v ];
+		build
 ]
 
 { #category : 'updating' }
@@ -99,20 +104,22 @@ MediLTSPresenter >> updateCanvas [
 				verticalGap: self verticalGap;
 				build ].
 	canvas
-		zoomToFit;
+		@ RSCanvasController;
+"		zoomToFit;"
 		signalUpdate
 ]
 
 { #category : 'accessing' }
 MediLTSPresenter >> verticalGap [
 
-	^ verticalGapSlider value
+	^ verticalGap ifNil: [ verticalGap := 80 ]
 ]
 
 { #category : 'accessing' }
 MediLTSPresenter >> verticalGap: aNumber [
 
-	verticalGapSlider value: aNumber
+	verticalGap := aNumber.
+	self verticalGapChanged
 ]
 
 { #category : 'updating' }
