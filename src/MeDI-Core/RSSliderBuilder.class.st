@@ -136,8 +136,9 @@ RSSliderBuilder >> defaultSlider [
 	^ RSCircle new
 		  extent: 20 @ 20;
 		  color: (Color gray: 0.9);
+		  borderColor: (Color gray: 0.5);
+		  borderWidth: 0;
 		  position: self sliderPosition;
-"		  cornerRadius: 5;"
 		  yourself
 ]
 

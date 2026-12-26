@@ -64,7 +64,30 @@ RSSliderInteraction >> min: aNumber [
 { #category : 'hooks' }
 RSSliderInteraction >> onShape: anRSShape [
 
-	anRSShape when: RSMouseDragging send: #processDragging: to: self
+	anRSShape
+		when: RSMouseDragging send: #processDragging: to: self;
+		when: RSMouseEnter send: #processEnter: to: self;
+		when: RSMouseLeave send: #processLeave: to: self
+]
+
+{ #category : 'hooks' }
+RSSliderInteraction >> processDragging: anRSMouseDragging [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'hooks' }
+RSSliderInteraction >> processEnter: aRSEvent [
+
+	aRSEvent shape borderWidth: 2.
+	aRSEvent canvas signalUpdate
+]
+
+{ #category : 'hooks' }
+RSSliderInteraction >> processLeave: aRSEvent [
+
+	aRSEvent shape borderWidth: 0.
+	aRSEvent canvas signalUpdate
 ]
 
 { #category : 'accessing' }
