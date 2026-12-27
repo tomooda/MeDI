@@ -135,6 +135,12 @@ MediLabelledTransitionSystem >> nodesDo: aBlock [
 	nodes do: aBlock
 ]
 
+{ #category : 'accessing' }
+MediLabelledTransitionSystem >> numberOfNodes [
+
+	^ nodes size
+]
+
 { #category : 'enumerating' }
 MediLabelledTransitionSystem >> startNodesDo: aBlock [
 

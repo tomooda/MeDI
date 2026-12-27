@@ -49,7 +49,7 @@ MediLTSRoassalBuilder >> initialize [
 	super initialize.
 	nodeShapes := Dictionary new.
 	backEdges := OrderedCollection new.
-	horizontalGap := 320.
+	horizontalGap := 240.
 	verticalGap := 80
 ]
 
@@ -57,12 +57,9 @@ MediLTSRoassalBuilder >> initialize [
 MediLTSRoassalBuilder >> layoutDag [
 
 	RSSugiyamaLayout new
-		horizontalGap: self horizontalGap;
-		verticalGap: self verticalGap;
-		applyOn: nodeShapes values asArray.
-	startShape position:
-		(Array streamContents: [ :stream | lts startNodesDo: [ :node | stream nextPut: (nodeShapes at: node) position ] ]) average
-		+ (0 @ -80)
+		horizontalGap: horizontalGap;
+		verticalGap: verticalGap;
+		applyOn: { startShape } , nodeShapes values asArray
 ]
 
 { #category : 'accessing' }
@@ -159,6 +156,10 @@ MediLTSRoassalBuilder >> renderBackEdgesIn: aRSCanvas [
 				when: RSExtentChangedEvent
 				do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ]
 				for: edgeLabel.
+			edge
+				when: RSPositionChangedEvent
+				do: [ edgeLabel position: edge controlPoints last * 2.0 + edge controlPoints first / 3.0 ]
+				for: edgeLabel.
 			aRSCanvas
 				add: edge;
 				add: edgeLabel ]
@@ -229,6 +230,12 @@ MediLTSRoassalBuilder >> renderNodesIn: aRSCanvas [
 
 	aRSCanvas add: (startShape := self newShapeForStart).
 	lts nodesDo: [ :node | aRSCanvas add: (self newShapeForNode: node) ]
+]
+
+{ #category : 'accessing' }
+MediLTSRoassalBuilder >> startShape [
+
+	^ startShape
 ]
 
 { #category : 'accessing' }

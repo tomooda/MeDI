@@ -3,8 +3,9 @@ Class {
 	#superclass : 'SpPresenterWithModel',
 	#instVars : [
 		'roassal',
-		'horizontalGap',
-		'verticalGap'
+		'horizontalPositionScale',
+		'verticalPositionScale',
+		'nodePositions'
 	],
 	#category : 'MeDI-Core-Labelled Transition System',
 	#package : 'MeDI-Core',
@@ -26,29 +27,30 @@ MediLTSPresenter >> defaultLayout [
 ]
 
 { #category : 'accessing' }
-MediLTSPresenter >> horizontalGap [
+MediLTSPresenter >> horizontalPositionScale [
 
-	^ horizontalGap ifNil: [ horizontalGap := 160 ]
+	^ horizontalPositionScale ifNil: [ horizontalPositionScale := 1.0 ]
 ]
 
 { #category : 'accessing' }
-MediLTSPresenter >> horizontalGap: aNumber [
+MediLTSPresenter >> horizontalPositionScale: aNumber [
 
-	horizontalGap := aNumber.
-	self horizontalGapChanged
+	horizontalPositionScale := aNumber.
+	self horizontalPositionScaleChanged
 ]
 
 { #category : 'updating' }
-MediLTSPresenter >> horizontalGapChanged [
+MediLTSPresenter >> horizontalPositionScaleChanged [
 
-	self updateCanvas
+	self updateNodePositions
 ]
 
 { #category : 'initialization' }
 MediLTSPresenter >> initializePresenters [
 
 	roassal := self newRoassal.
-	self renderSlidersIn: roassal canvas
+	self renderSlidersIn: roassal canvas.
+	roassal canvas @ RSCanvasController
 ]
 
 { #category : 'initialization' }
@@ -65,28 +67,46 @@ MediLTSPresenter >> modelChanged [
 ]
 
 { #category : 'rendering' }
+MediLTSPresenter >> renderDiagramIn: aRSCanvas [
+
+	self model ifNotNil: [ :lts |
+			| builder center |
+			builder := MediLTSRoassalBuilder new.
+			builder
+				container: aRSCanvas;
+				lts: lts;
+				build.
+			center := builder canvas encompassingRectangle center.
+			builder startShape model: #start.
+			nodePositions := Dictionary new: lts numberOfNodes.
+			builder canvas shapes do: [ :shape |
+				(shape model isKindOf: MediLTSNode) ifTrue: [ nodePositions at: shape model put: shape position - center ] ].
+			nodePositions at: #start put: builder startShape position - center ]
+]
+
+{ #category : 'rendering' }
 MediLTSPresenter >> renderSlidersIn: aRSCanvas [
 
 	RSSliderBuilder new
 		container: aRSCanvas;
-		min: 0;
-		max: self horizontalGap * 3;
-		value: self horizontalGap;
+		min: -1.0;
+		max: 1.0;
+		value: 0.0;
 		length: 100;
 		position: aRSCanvas extent - (70 @ 10);
 		pinToCorner: true;
-		action: [ :v | self horizontalGap: v ];
+		action: [ :v | self horizontalPositionScale: 10.0 ** v ];
 		build.
 	RSSliderBuilder new
 		container: aRSCanvas;
 		beVertical;
-		min: 0;
-		max: self verticalGap * 3;
-		value: self verticalGap;
+		min: -1.0;
+		max: 1.0;
+		value: 0.0;
 		length: 100;
 		position: aRSCanvas extent - (10 @ 70);
 		pinToCorner: true;
-		action: [ :v | self verticalGap: v ];
+		action: [ :v | self verticalPositionScale: 10.0 ** v ];
 		build
 ]
 
@@ -95,35 +115,38 @@ MediLTSPresenter >> updateCanvas [
 
 	| canvas |
 	canvas := roassal canvas.
-	canvas shapes copy do: #remove.
-	self model ifNotNil: [ :lts |
-			MediLTSRoassalBuilder new
-				container: canvas;
-				lts: lts;
-				horizontalGap: self horizontalGap;
-				verticalGap: self verticalGap;
-				build ].
-	canvas
-		@ RSCanvasController;
-"		zoomToFit;"
-		signalUpdate
-]
-
-{ #category : 'accessing' }
-MediLTSPresenter >> verticalGap [
-
-	^ verticalGap ifNil: [ verticalGap := 80 ]
-]
-
-{ #category : 'accessing' }
-MediLTSPresenter >> verticalGap: aNumber [
-
-	verticalGap := aNumber.
-	self verticalGapChanged
+	self renderDiagramIn: canvas.
+	self updateNodePositions.
+	canvas signalUpdate
 ]
 
 { #category : 'updating' }
-MediLTSPresenter >> verticalGapChanged [
+MediLTSPresenter >> updateNodePositions [
 
-	self updateCanvas
+	| canvas |
+	canvas := roassal canvas.
+	canvas shapes do: [ :shape |
+			nodePositions
+				at: shape model
+				ifPresent: [ :point | shape position: point x * self horizontalPositionScale @ (point y * self verticalPositionScale) ] ].
+	canvas signalUpdate
+]
+
+{ #category : 'accessing' }
+MediLTSPresenter >> verticalPositionScale [
+
+	^ verticalPositionScale ifNil: [ verticalPositionScale := 1.0 ]
+]
+
+{ #category : 'accessing' }
+MediLTSPresenter >> verticalPositionScale: aNumber [
+
+	verticalPositionScale := aNumber.
+	self verticalPositionScaleChanged
+]
+
+{ #category : 'updating' }
+MediLTSPresenter >> verticalPositionScaleChanged [
+
+	self updateNodePositions
 ]
